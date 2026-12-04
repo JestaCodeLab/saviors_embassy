@@ -19,6 +19,7 @@ export const church = {
   area: address.split(",")[0],
   phones: list(process.env.NEXT_PUBLIC_CHURCH_PHONES, "+233 56 098 4390,+233 24 463 0159"),
   directionsUrl: process.env.NEXT_PUBLIC_DIRECTIONS_URL || "https://www.google.com/maps/search/?api=1&query=Empire+of+Grace+La+Wireless+Accra",
+  mapEmbedUrl: process.env.NEXT_PUBLIC_MAP_EMBED_URL || "https://www.google.com/maps?q=5.5742542,-0.1579159&z=17&output=embed",
   socials: [
     { label: "Facebook", url: process.env.NEXT_PUBLIC_FACEBOOK_URL },
     { label: "Instagram", url: process.env.NEXT_PUBLIC_INSTAGRAM_URL },
@@ -31,6 +32,8 @@ export const church = {
 
 // The number used for single "Call us" buttons: the second if there is one.
 export const callPhone = church.phones[1] ?? church.phones[0];
+
+export const quickAmounts = list(process.env.NEXT_PUBLIC_QUICK_AMOUNTS, "20,50,100,200");
 
 export const givingTypes = list(process.env.NEXT_PUBLIC_GIVING_TYPES, "Tithe,Offering,Seed,Building project");
 

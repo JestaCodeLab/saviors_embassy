@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Countdown, ShareButton } from "@/components/actions";
 import { Gallery } from "@/components/gallery";
 import { Icon } from "@/components/icons";
+import { MapEmbed } from "@/components/map-embed";
 import { PlayButton } from "@/components/sermons";
 import { callPhone, church, localPhone, ph, telHref } from "@/lib/church";
 import { getContent, getEvents } from "@/lib/content";
@@ -220,9 +221,7 @@ async function Event({ slug }: { slug: string }) {
           </section>
           <section className="bg-panel">
             <div className="wrap flex flex-wrap items-stretch gap-6 py-12 md:py-20">
-              <a href={church.directionsUrl} className={`${dashed} flex min-h-[280px] flex-[1_1_520px] flex-col items-center justify-center gap-3 text-sm text-muted`}>
-                <Icon name="pin" size={32} className="text-gold" />Open the {church.tagline} in Google Maps
-              </a>
+              <MapEmbed className="min-h-[300px] flex-[1_1_520px] rounded-3xl" />
               <div className="flex min-w-0 flex-[1_1_300px] flex-col justify-center gap-3.5">
                 <h2 className="display text-[26px]">Venue</h2>
                 <p className="text-lg leading-relaxed">The {church.tagline}<br />{church.address}</p>

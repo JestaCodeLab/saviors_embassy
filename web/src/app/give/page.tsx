@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { GivePanel } from "@/components/give-form";
+import { GiveCard } from "@/components/give-card";
 import { Icon } from "@/components/icons";
+import { MapEmbed } from "@/components/map-embed";
 import { MobileGive } from "@/components/mobile-give";
 import { church, ph, services, telHref } from "@/lib/church";
 import { getContent } from "@/lib/content";
@@ -16,7 +17,7 @@ export default async function Give() {
 
   return (
     <>
-      <MobileGive giving={g} placeholders={process.env.HIDE_PLACEHOLDERS !== "true"} />
+      <MobileGive giving={g} />
 
       <div className="max-md:hidden">
       <section className="wrap flex flex-col gap-4 pt-6 pb-4 md:pt-20 md:pb-12">
@@ -24,14 +25,22 @@ export default async function Give() {
         <h1 className="h-page max-md:text-[28px]"><span className="max-md:hidden">Give, partner &amp; visit</span><span className="md:hidden">Give</span></h1>
       </section>
 
-      <section className="wrap max-md:px-4 md:pb-24">
-        <div className="flex flex-wrap gap-6 rounded-3xl bg-panel p-4 md:gap-12 md:rounded-[28px] md:p-12">
-          <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-4 max-md:order-1 max-md:items-center max-md:text-center">
-            <h2 className="display text-[38px] leading-[1.1] max-md:hidden">Give</h2>
-            <p className="max-w-xl font-serif text-base leading-snug text-gold italic md:text-[22px]">“Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.”</p>
-            <p className="text-sm font-semibold text-muted">2 Corinthians 9:7 (KJV)</p>
+      <section className="wrap md:pb-24">
+        <div className="grid overflow-hidden rounded-[28px] border border-gold/25 lg:grid-cols-[5fr_7fr]">
+          <div className="flex flex-col justify-between gap-10 bg-[linear-gradient(160deg,#c8361a_0%,#7d1f0f_55%,#2a0d12_100%)] p-8 text-white lg:p-12">
+            <div className="flex flex-col gap-5">
+              <span className="grid size-14 place-items-center rounded-2xl bg-white/15"><Icon name="heart" size={26} /></span>
+              <h2 className="display text-[38px] leading-[1.1]">Give</h2>
+              <p className="font-serif text-[22px] leading-snug italic">“Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.”</p>
+              <p className="text-sm font-semibold text-white/75">2 Corinthians 9:7 (KJV)</p>
+            </div>
+            <ul className="flex flex-col gap-3 text-sm text-white/85">
+              {["Tithes, offerings, seeds and the building project", "Mobile Money or card through Paystack", "A receipt is sent to your email"].map((t) => (
+                <li key={t} className="flex items-center gap-3"><Icon name="check" />{t}</li>
+              ))}
+            </ul>
           </div>
-          <GivePanel giving={g} placeholders={process.env.HIDE_PLACEHOLDERS !== "true"} />
+          <div className="bg-panel p-8 lg:p-12"><GiveCard giving={g} /></div>
         </div>
       </section>
 
@@ -66,9 +75,7 @@ export default async function Give() {
           <h2 className="h-section max-md:text-lg">Visit us</h2>
         </div>
         <div className="flex flex-wrap gap-6 max-md:gap-0">
-          <a href={church.directionsUrl} className="flex min-h-48 flex-[1_1_480px] flex-col items-center justify-center gap-3 border border-dashed border-cream/30 bg-panel text-sm text-muted max-md:rounded-t-3xl md:rounded-[28px]">
-            <Icon name="pin" size={32} className="text-gold" />Open the {church.tagline} in Google Maps
-          </a>
+          <MapEmbed className="min-h-72 flex-[1_1_480px] max-md:rounded-t-3xl md:rounded-[28px]" />
           <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-6 bg-paper p-6 text-ink max-md:rounded-b-3xl md:rounded-[28px] md:p-10">
             <div className="flex flex-col items-start gap-2.5">
               <p className={caps}>Address</p>

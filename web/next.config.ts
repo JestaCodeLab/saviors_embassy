@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     unoptimized: process.env.IMAGE_OPTIMIZATION !== "true",
     remotePatterns: [
       { protocol: "https", hostname: "i.ytimg.com" }, // YouTube cover pictures
+      { protocol: "https", hostname: "**.audiomack.com" }, // sermon covers
       ...(wp ? [{ protocol: wp.protocol.replace(":", "") as "http" | "https", hostname: wp.hostname }] : []),
     ],
   },

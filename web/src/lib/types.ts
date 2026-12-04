@@ -33,6 +33,7 @@ export type Sermon = {
   audiomackUrl: string;
   series: string; // series slug or ""
   part: number;
+  image?: string; // cover from Audiomack
 };
 
 export type Series = { slug: string; title: string; description: string; image: string; badge: string };
