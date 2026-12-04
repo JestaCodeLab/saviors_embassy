@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { GalleryTabs } from "@/components/gallery-tabs";
 import { church } from "@/lib/church";
 import { getAlbums } from "@/lib/albums";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Gallery", description: `Photos from ${church.name}.` };
+export const metadata: Metadata = pageMeta({ title: "Gallery", path: "/gallery", description: `Photos from services, programmes and gatherings at ${church.name}.` });
 
 export default async function GalleryPage() {
   const albums = await getAlbums();

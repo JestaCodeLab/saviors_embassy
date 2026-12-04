@@ -5,8 +5,9 @@ import { Icon } from "@/components/icons";
 import { church, localPhone, services, telHref } from "@/lib/church";
 import { getCountdownLabel, getEvents } from "@/lib/content";
 import { calendarUrl, dayDate, nightsOf, ordinalRange } from "@/lib/format";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Events" };
+export const metadata: Metadata = pageMeta({ title: "Events", path: "/events", description: `Upcoming programmes and weekly services at ${church.name}, ${church.address}.` });
 
 export default async function Events() {
   const { upcoming, past } = await getEvents();

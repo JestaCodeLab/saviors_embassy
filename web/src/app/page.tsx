@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Countdown } from "@/components/actions";
@@ -12,6 +13,12 @@ import { getContent, getCountdownLabel, getEvents } from "@/lib/content";
 import { calendarUrl, dayDate, nightsOf, ordinalRange } from "@/lib/format";
 import { toItems } from "@/lib/tracks";
 import type { Banner, ChurchEvent } from "@/lib/types";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata: Metadata = pageMeta({
+  path: "/",
+  description: `${church.name} (${church.tagline}) is a house of prayer, praise and the Word in ${church.address}. Services Sundays and Tuesdays, plus monthly half-nights.`,
+});
 
 const mobileHeading = "display text-lg";
 

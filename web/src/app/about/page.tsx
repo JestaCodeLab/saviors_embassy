@@ -5,8 +5,9 @@ import { GalleryRow } from "@/components/gallery-row";
 import { Icon, type IconName } from "@/components/icons";
 import { church, ph } from "@/lib/church";
 import { getContent } from "@/lib/content";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = pageMeta({ title: "About", path: "/about", description: `Meet ${church.name} (${church.tagline}) and our lead pastor, Pastor Gilord Bortey.` });
 
 const expect: [IconName, string, string][] = [
   ["music", "Worship", "Every service opens in worship, drawing near to God together."],

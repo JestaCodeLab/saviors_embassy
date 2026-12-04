@@ -12,6 +12,8 @@ import { callPhone, church, localPhone, ph, telHref } from "@/lib/church";
 import { getContent, getEvents } from "@/lib/content";
 import { calendarUrl, dayDate, ordinalRange } from "@/lib/format";
 import { toItems } from "@/lib/tracks";
+import { JsonLd } from "@/components/json-ld";
+import { pageMeta, siteUrl, summary } from "@/lib/seo";
 
 const find = async (slug: string) => (await getContent()).events.find((e) => e.slug === slug);
 
@@ -24,8 +26,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/events/[slug]">): Promise<Metadata> {
   const e = await find((await params).slug);
   if (!e) return {};
-  const description = `${ordinalRange(e.startsAt, e.endsAt)} · ${e.timeLabel}`;
-  return { title: e.title, description, openGraph: { title: e.title, description, images: e.flyer ? [e.flyer] : [] } };
+  const when = [ordinalRange(e.startsAt, e.endsAt), e.timeLabel, e.venue].filter(Boolean).join(" · ");
+  return pageMeta({ title: e.title, path: `/events/${e.slug}`, description: summary(`${when}. ${e.theme || e.description}`, when), image: e.flyer || undefined });
 }
 
 export default function EventPage({ params }: PageProps<"/events/[slug]">) {
@@ -53,6 +55,20 @@ async function Event({ slug }: { slug: string }) {
 
   return (
     <>
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "Event",
+        name: e.title,
+        startDate: e.startsAt,
+        endDate: e.endsAt,
+        eventStatus: "https://schema.org/EventScheduled",
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        description: summary(e.description, e.theme || e.title),
+        url: `${siteUrl}/events/${e.slug}`,
+        ...(e.flyer && { image: [new URL(e.flyer, siteUrl).href] }),
+        location: { "@type": "Place", name: e.venue || church.tagline, address: church.address },
+        organizer: { "@type": "Organization", name: church.name, url: siteUrl },
+      }} />
       {/* Phone artwork header */}
       <div className="relative h-[440px] overflow-hidden md:hidden">
         {e.flyer && <Image src={e.flyer} alt={`${e.title} flyer`} fill preload sizes="100vw" className="object-cover object-[center_30%]" />}

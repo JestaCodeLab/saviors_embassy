@@ -8,8 +8,10 @@ import { SermonTabs } from "@/components/sermon-tabs";
 import { Library, PlayButton } from "@/components/sermons";
 import { getContent } from "@/lib/content";
 import { toItems } from "@/lib/tracks";
+import { pageMeta } from "@/lib/seo";
+import { church } from "@/lib/church";
 
-export const metadata: Metadata = { title: "Sermons" };
+export const metadata: Metadata = pageMeta({ title: "Sermons", path: "/sermons", description: `Listen to sermons and series from ${church.name}, ${church.address}.` });
 
 export default async function Sermons() {
   const { sermons, series } = await getContent();

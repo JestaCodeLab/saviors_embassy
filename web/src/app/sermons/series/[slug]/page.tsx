@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,10 +8,18 @@ import { Icon } from "@/components/icons";
 import { PlayButton, SeriesParts } from "@/components/sermons";
 import { getContent } from "@/lib/content";
 import { toItems } from "@/lib/tracks";
+import { church } from "@/lib/church";
+import { pageMeta, summary } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const { series } = await getContent();
   return series.length ? series.map((s) => ({ slug: s.slug })) : [{ slug: "none" }];
+}
+
+export async function generateMetadata({ params }: PageProps<"/sermons/series/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const s = (await getContent()).series.find((x) => x.slug === slug);
+  return s ? pageMeta({ title: s.title, path: `/sermons/series/${s.slug}`, description: summary(s.description, `${s.title}, a sermon series from ${church.name}.`), image: s.image || undefined }) : {};
 }
 
 export default function SeriesPage({ params }: PageProps<"/sermons/series/[slug]">) {

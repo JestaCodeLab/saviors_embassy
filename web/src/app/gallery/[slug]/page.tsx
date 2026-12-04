@@ -7,6 +7,7 @@ import { Gallery } from "@/components/gallery";
 import { Icon } from "@/components/icons";
 import { getAlbums } from "@/lib/albums";
 import { shortDate } from "@/lib/format";
+import { pageMeta } from "@/lib/seo";
 
 const find = async (slug: string) => (await getAlbums()).find((a) => a.slug === slug);
 
@@ -18,7 +19,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/gallery/[slug]">): Promise<Metadata> {
   const a = await find((await params).slug);
-  return a ? { title: `${a.title} photos`, openGraph: { images: [a.cover || a.photos[0].src] } } : {};
+  return a ? pageMeta({ title: `${a.title} photos`, path: `/gallery/${a.slug}`, description: `Photos from ${a.title}.`, image: a.cover || a.photos[0].src }) : {};
 }
 
 export default function AlbumPage({ params }: PageProps<"/gallery/[slug]">) {

@@ -3,8 +3,9 @@ import { SermonTabs } from "@/components/sermon-tabs";
 import { Shorts } from "@/components/shorts";
 import { church } from "@/lib/church";
 import { getContent } from "@/lib/content";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Shorts", description: `Short videos from ${church.name}.` };
+export const metadata: Metadata = pageMeta({ title: "Shorts", path: "/sermons/shorts", description: `Short videos from ${church.name}.` });
 
 export default async function ShortsPage() {
   const { shorts } = await getContent();

@@ -5,8 +5,9 @@ import { MapEmbed } from "@/components/map-embed";
 import { MobileGive } from "@/components/mobile-give";
 import { church, ph, services, telHref } from "@/lib/church";
 import { getContent } from "@/lib/content";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Give & Connect" };
+export const metadata: Metadata = pageMeta({ title: "Give & Connect", path: "/give", description: `Give online, become a partner, or plan a visit to ${church.name} in ${church.address}.` });
 
 const caps = "text-xs font-bold uppercase tracking-[0.18em] text-ember";
 
