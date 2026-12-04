@@ -1,5 +1,5 @@
 import {
-  ArrowRight, BookOpen, Eye, HandHeart, Music, PartyPopper, Target, Calendar, ChevronDown, ChevronUp, Hourglass, LoaderCircle, Copy, CreditCard, Landmark, Lock, Smartphone, Check, ChevronLeft, ChevronRight, Clock, ExternalLink, Flame, Headphones, Heart, House, Image, List, LogIn,
+  ArrowRight, BookOpen, Eye, HandHeart, Music, PartyPopper, SquarePlus, Target, Calendar, ChevronDown, ChevronUp, Hourglass, LoaderCircle, Copy, CreditCard, Landmark, Lock, Smartphone, Check, ChevronLeft, ChevronRight, Clock, ExternalLink, Flame, Headphones, Heart, House, Image, List, LogIn,
   MapPin, Menu, Navigation, Phone, Play, Search, Share2, SkipBack, SkipForward, Volume2, VolumeX, User, Users, X,
 } from "lucide-react";
 
@@ -11,6 +11,7 @@ const icons = {
   waiting: Hourglass, spinner: LoaderCircle,
   mobile: Smartphone, card: CreditCard, bank: Landmark, lock: Lock, copy: Copy,
   eye: Eye, target: Target, book: BookOpen, music: Music, praise: PartyPopper, prayer: HandHeart,
+  add: SquarePlus,
   users: Users, close: X, sound: Volume2, muted: VolumeX,
 };
 const solid: IconName[] = ["play", "prev", "next"];

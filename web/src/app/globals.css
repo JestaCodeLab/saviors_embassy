@@ -76,6 +76,8 @@
     }
   }
 
+  .install-drawer[open] { animation: slide-up 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
   /* Hover and press */
   :where(a, button) {
     transition: background-color 0.2s, color 0.2s, border-color 0.2s, opacity 0.2s, translate 0.2s, scale 0.2s, filter 0.2s, box-shadow 0.2s;

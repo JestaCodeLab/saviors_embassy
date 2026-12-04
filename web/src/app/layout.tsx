@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter, Unbounded } from "next/font/google";
 import { Suspense } from "react";
 import { Footer } from "@/components/footer";
 import { Header, MobileNav } from "@/components/nav";
+import { InstallPrompt } from "@/components/install-prompt";
 import { PlayerProvider } from "@/components/player";
 import { church } from "@/lib/church";
 import { shareImage, siteUrl } from "@/lib/seo";
@@ -18,8 +19,11 @@ export const metadata: Metadata = {
   title: { default: `${church.name} — ${church.tagline}`, template: `%s — ${church.name}` },
   description: `A house of prayer, praise and the Word in ${church.address}.`,
   applicationName: church.name,
+  appleWebApp: { title: "TSE" },
   openGraph: { siteName: church.name, locale: "en_GH", type: "website", images: [shareImage] },
 };
+
+export const viewport: Viewport = { themeColor: "#0b0d14" };
 
 // Where the header's Login button goes. The button is hidden if this is empty.
 const loginUrl = process.env.LOGIN_URL ?? "";
@@ -48,6 +52,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
           <Suspense>
             <MobileNav />
+          </Suspense>
+          <Suspense>
+            <InstallPrompt />
           </Suspense>
         </PlayerProvider>
       </body>
