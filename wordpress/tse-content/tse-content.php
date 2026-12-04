@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Saviors Embassy Content
  * Description: Events, sermons, series and giving details for the church website.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  */
@@ -338,6 +338,22 @@ function tse_pastor() {
         'bio' => (string) ($saved['bio'] ?? ''),
     ];
 }
+
+/* ---------- Church logo on the WordPress login screen ---------- */
+
+add_action('login_enqueue_scripts', function () {
+    $logo = esc_url(plugins_url('logo.png', __FILE__));
+    echo "<style>#login h1 a, .login h1 a { background-image: url('$logo'); background-size: contain; width: 120px; height: 120px; }</style>";
+});
+
+// Clicking the logo goes to the church website instead of wordpress.org.
+add_filter('login_headerurl', function () {
+    return defined('TSE_SITE_URL') ? TSE_SITE_URL : home_url('/');
+});
+
+add_filter('login_headertext', function () {
+    return get_bloginfo('name');
+});
 
 /* ---------- Public read-only feed ---------- */
 
