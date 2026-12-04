@@ -35,7 +35,7 @@ async function AlbumView({ slug }: { slug: string }) {
   return (
     <section className="wrap flex flex-col gap-5 pt-6 max-md:px-4 md:gap-8 md:py-16">
       <Link href="/gallery" className="flex items-center gap-2 self-start rounded-full border border-cream/25 px-[18px] py-3 text-sm font-semibold">
-        <Icon name="left" size={16} />All albums
+        <Icon name="left" size={16} />All photos
       </Link>
       <div className="flex flex-wrap items-end justify-between gap-4 max-md:px-1">
         <div className="flex flex-col gap-2">

@@ -179,7 +179,7 @@ export default async function Home() {
 
       {/* Featured event first, then the other events */}
       {slides.length > 0 && (
-        <section className="hidden px-8 pt-6 pb-24 md:block">
+        <section className="hidden px-8 pt-6 md:block">
           <div className="mx-auto max-w-[86rem]">
             <EventScroller>
               {slides.map(({ event, label }) => <EventSlide key={event.slug} event={event} featured={event === e} label={label} pastorPhoto={pastor.photo} />)}
@@ -190,7 +190,7 @@ export default async function Home() {
 
       {/* Latest sermons */}
       {latest.length > 0 && (
-        <section className="wrap flex flex-col gap-3.5 pt-9 max-md:px-4 md:gap-10 md:py-24">
+        <section className="wrap flex flex-col gap-3.5 pt-9 max-md:px-4 md:gap-10 md:pt-14 md:pb-24">
           <div className="flex items-end justify-between gap-4 max-md:items-baseline max-md:px-1">
             <div className="flex flex-col gap-3">
               <p className="eyebrow max-md:hidden">Listen again</p>

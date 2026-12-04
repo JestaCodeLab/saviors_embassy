@@ -2,17 +2,17 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { GalleryRow } from "@/components/gallery-row";
-import { Icon } from "@/components/icons";
+import { Icon, type IconName } from "@/components/icons";
 import { church, ph } from "@/lib/church";
 import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = { title: "About" };
 
-const expect = [
-  ["Worship", "Every service opens in worship, drawing near to God together."],
-  ["Praise", "Lively, joyful praise — come ready to sing and celebrate."],
-  ["The Word", "Bible teaching from Pastor BB Gilord at the heart of every gathering."],
-  ["Prayer", "Prayer and prophetic ministry, especially on Tuesdays and our half-nights."],
+const expect: [IconName, string, string][] = [
+  ["music", "Worship", "Every service opens in worship, drawing near to God together."],
+  ["praise", "Praise", "Lively, joyful praise — come ready to sing and celebrate."],
+  ["book", "The Word", "Bible teaching from Pastor BB Gilord at the heart of every gathering."],
+  ["prayer", "Prayer", "Prayer and prophetic ministry, especially on Tuesdays and our half-nights."],
 ];
 
 export default async function About() {
@@ -20,16 +20,16 @@ export default async function About() {
   const a = church.about;
   const story = ph(a.story, "[Your church story: when and how The Saviors Embassy began, and the vision God gave for it.]");
   const bio = ph(pastor.bio, "[Pastor's biography: his calling, family and ministry journey.]");
-  const beliefs = [
-    ["Our vision", ph(a.vision, "[Your vision statement.]")],
-    ["Our mission", ph(a.mission, "[Your mission statement.]")],
-    ["What we believe", ph(a.beliefs, "[Your core beliefs, in a few lines.]")],
-  ].filter(([, t]) => t);
+  const beliefs = ([
+    ["eye", "Our vision", ph(a.vision, "[Your vision statement.]")],
+    ["target", "Our mission", ph(a.mission, "[Your mission statement.]")],
+    ["book", "What we believe", ph(a.beliefs, "[Your core beliefs, in a few lines.]")],
+  ] as [IconName, string, string][]).filter(([, , text]) => text);
   const ministry = ph(a.ministry, "[Choir, ushering, media, children — add the ministries members can join.]");
-  const ministries = [
-    ["Youth · YAT", `Our youth ministry, home of the annual YAT Summit. ${ph(a.youth, "[What YAT stands for and when the youth meet.]")}`],
-    ["Prayer ministry", "Stand in the gap at Gethsemane Experience, Voices in the Night and our seasons of fasting."],
-    ...(ministry ? [[ph("", "[Ministry name]") || "More ministries", ministry]] : []),
+  const ministries: [IconName, string, string][] = [
+    ["flame", "Youth · YAT", `Our youth ministry, home of the annual YAT Summit. ${ph(a.youth, "[What YAT stands for and when the youth meet.]")}`],
+    ["prayer", "Prayer ministry", "Stand in the gap at Gethsemane Experience, Voices in the Night and our seasons of fasting."],
+    ...(ministry ? [["users", ph("", "[Ministry name]") || "More ministries", ministry] as [IconName, string, string]] : []),
   ];
 
   return (
@@ -50,8 +50,9 @@ export default async function About() {
 
       {beliefs.length > 0 && (
         <section className="wrap grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6 py-12 md:py-24">
-          {beliefs.map(([title, text]) => (
+          {beliefs.map(([icon, title, text]) => (
             <div key={title} className="flex flex-col gap-3 rounded-[20px] bg-panel p-9">
+              <span className="grid size-12 place-items-center rounded-full bg-gold/15 text-gold"><Icon name={icon} size={22} /></span>
               <h2 className="display text-[22px] text-gold">{title}</h2>
               <p className="text-[17px] leading-[1.7] text-sand">{text}</p>
             </div>
@@ -75,8 +76,9 @@ export default async function About() {
       <section className="wrap flex flex-col gap-10 py-14 md:py-24">
         <div className="flex flex-col gap-3"><p className="eyebrow">First time?</p><h2 className="h-section">What to expect</h2></div>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-6">
-          {expect.map(([t, d]) => (
+          {expect.map(([icon, t, d]) => (
             <div key={t} className="flex flex-col gap-2.5 border-t-[3px] border-gold pt-5">
+              <span className="grid size-12 place-items-center rounded-full bg-gold/15 text-gold"><Icon name={icon} size={22} /></span>
               <h3 className="display text-[19px]">{t}</h3>
               <p className="leading-relaxed text-muted">{d}</p>
             </div>
@@ -90,8 +92,9 @@ export default async function About() {
         <div className="wrap flex flex-col gap-10 py-14 md:py-24">
           <h2 className="h-section">Get involved</h2>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-6">
-            {ministries.map(([t, d]) => (
+            {ministries.map(([icon, t, d]) => (
               <div key={t} className="flex flex-col gap-2.5 rounded-[20px] bg-ink p-8">
+                <span className="grid size-12 place-items-center rounded-full bg-gold/15 text-gold"><Icon name={icon} size={22} /></span>
                 <h3 className="display text-[19px]">{t}</h3>
                 <p className="leading-relaxed text-muted">{d}</p>
               </div>

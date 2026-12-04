@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Saviors Embassy Content
  * Description: Events, sermons, series and giving details for the church website.
- * Version: 1.9.0
+ * Version: 1.10.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  */
@@ -401,6 +401,135 @@ add_action('wp_after_insert_post', function ($id, $post) {
         tse_fetch_reel_cover($id);
     }
 }, 10, 2);
+
+/* ---------- Banner picture, cropped to the banner's shape before it is used ---------- */
+
+const TSE_BANNER_WIDTH = 1920;
+const TSE_BANNER_HEIGHT = 900;
+
+// Replaces the standard Featured image box on banners.
+add_action('add_meta_boxes_tse_banner', function () {
+    remove_meta_box('postimagediv', 'tse_banner', 'side');
+    add_meta_box('tse_banner_image', 'Banner picture', 'tse_banner_image_box', 'tse_banner', 'side', 'high');
+});
+
+function tse_banner_image_box($post) {
+    $id = (int) get_post_thumbnail_id($post);
+    $src = $id ? wp_get_attachment_image_url($id, 'medium_large') : '';
+    echo '<img id="tse_banner_preview" src="' . esc_url($src) . '" alt="" style="width:100%;height:auto;margin-bottom:8px;display:' . ($src ? 'block' : 'none') . '">';
+    echo '<input type="hidden" id="tse_banner_id" name="tse_banner_image" value="' . esc_attr($id ?: '') . '">';
+    echo '<p><button type="button" class="button" id="tse_banner_pick">Choose and crop picture</button> ';
+    echo '<button type="button" class="button-link" id="tse_banner_clear">Remove</button></p>';
+    echo '<p class="description">Wide pictures work best, ' . TSE_BANNER_WIDTH . ' × ' . TSE_BANNER_HEIGHT . ' or larger. Phones show only the middle, so keep faces near the centre. Press Update after cropping.</p>';
+}
+
+add_action('admin_enqueue_scripts', function () {
+    $screen = get_current_screen();
+    if (!$screen || $screen->post_type !== 'tse_banner' || $screen->base !== 'post') {
+        return;
+    }
+    wp_enqueue_media();
+    wp_enqueue_script('imgareaselect');
+    wp_enqueue_style('imgareaselect');
+    $config = wp_json_encode([
+        'width' => TSE_BANNER_WIDTH,
+        'height' => TSE_BANNER_HEIGHT,
+        'nonce' => wp_create_nonce('tse_crop_banner'),
+    ]);
+    wp_add_inline_script('media-editor', "var tseBanner = $config;");
+    wp_add_inline_script('media-editor', <<<'JS'
+jQuery(function ($) {
+  // The largest centred area of the banner's shape.
+  function selectOptions(attachment) {
+    var w = attachment.get('width'), h = attachment.get('height'), ratio = tseBanner.width / tseBanner.height;
+    var cw = Math.min(w, h * ratio), ch = cw / ratio, x = (w - cw) / 2, y = (h - ch) / 2;
+    return {
+      handles: true, keys: true, instance: true, persistent: true,
+      imageWidth: w, imageHeight: h, aspectRatio: tseBanner.width + ':' + tseBanner.height,
+      x1: x, y1: y, x2: x + cw, y2: y + ch
+    };
+  }
+  var Cropper = wp.media.controller.Cropper.extend({
+    doCrop: function (attachment) {
+      return wp.ajax.post('tse_crop_banner', { nonce: tseBanner.nonce, id: attachment.get('id'), crop: attachment.get('cropDetails') });
+    }
+  });
+  $('#tse_banner_pick').on('click', function () {
+    var frame = wp.media({
+      button: { text: 'Crop picture', close: false },
+      states: [
+        new wp.media.controller.Library({ title: 'Choose banner picture', library: wp.media.query({ type: 'image' }), multiple: false, date: false }),
+        new Cropper({ title: 'Crop banner picture', imgSelectOptions: selectOptions })
+      ]
+    });
+    frame.on('select', function () { frame.setState('cropper'); });
+    frame.on('cropped', function (image) {
+      $('#tse_banner_id').val(image.id);
+      $('#tse_banner_preview').attr('src', image.url).show();
+    });
+    frame.on('content:error:crop', function () {
+      window.alert('The picture could not be cropped. Try a JPG or PNG file.');
+      frame.close();
+    });
+    frame.open();
+  });
+  $('#tse_banner_clear').on('click', function () {
+    $('#tse_banner_id').val('');
+    $('#tse_banner_preview').hide();
+  });
+});
+JS
+    );
+});
+
+// Saves the cropped copy as a new picture; the original stays in the Media Library.
+// WordPress's own cropper needs post-editing rights that the Media Team does not have.
+add_action('wp_ajax_tse_crop_banner', function () {
+    check_ajax_referer('tse_crop_banner', 'nonce');
+    $id = absint($_POST['id'] ?? 0);
+    if (!current_user_can('edit_tse_banners') || !current_user_can('upload_files') || !wp_attachment_is_image($id)) {
+        wp_send_json_error(null, 403);
+    }
+    $crop = array_map('floatval', (array) ($_POST['crop'] ?? []));
+    $x = (int) max(0, $crop['x1'] ?? 0);
+    $y = (int) max(0, $crop['y1'] ?? 0);
+    $w = (int) ($crop['width'] ?? 0);
+    $h = (int) ($crop['height'] ?? 0);
+    if ($w < 1 || $h < 1) {
+        wp_send_json_error();
+    }
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+    // Never enlarge a small picture.
+    $width = min($w, TSE_BANNER_WIDTH);
+    $file = wp_crop_image($id, $x, $y, $w, $h, $width, (int) round($width * $h / $w));
+    if (!$file || is_wp_error($file)) {
+        wp_send_json_error();
+    }
+    $new = wp_insert_attachment([
+        'post_title' => get_the_title($id) . ' (banner)',
+        'post_mime_type' => wp_get_image_mime($file),
+        'post_status' => 'inherit',
+    ], $file, 0, true);
+    if (is_wp_error($new)) {
+        wp_send_json_error();
+    }
+    wp_update_attachment_metadata($new, wp_generate_attachment_metadata($new, $file));
+    wp_send_json_success(wp_prepare_attachment_for_js($new));
+});
+
+add_action('save_post_tse_banner', function ($id) {
+    if (!isset($_POST['tse_banner_image'], $_POST['tse_nonce'])
+        || !wp_verify_nonce($_POST['tse_nonce'], 'tse_save')
+        || !current_user_can('edit_post', $id)) {
+        return;
+    }
+    $image = absint($_POST['tse_banner_image']);
+    if ($image) {
+        set_post_thumbnail($id, $image);
+    } else {
+        delete_post_thumbnail($id);
+    }
+});
 
 /* ---------- Public read-only feed ---------- */
 
