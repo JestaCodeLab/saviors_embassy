@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Saviors Embassy Content
  * Description: Events, sermons, series and giving details for the church website.
- * Version: 1.4.0
+ * Version: 1.5.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  */
@@ -24,6 +24,7 @@ function tse_types() {
         'tse_short' => ['Short', 'Shorts', 'tse_short', 'dashicons-video-alt3', [
             'video' => ['Video file (MP4, vertical)', 'video'],
             'youtube' => ['…or a YouTube Shorts link', 'url'],
+            'instagram' => ['…or an Instagram Reel link', 'url'],
             'tag' => ['Label, e.g. Skit', 'text'],
         ]],
         'tse_event' => ['Event', 'Events', 'tse_event', 'dashicons-calendar-alt', [
@@ -463,6 +464,7 @@ function tse_content() {
             'poster' => get_the_post_thumbnail_url($p, 'large') ?: '',
             'video' => ($video ? wp_get_attachment_url($video) : '') ?: '',
             'youtube' => (string) get_post_meta($p->ID, 'tse_youtube', true),
+            'instagram' => (string) get_post_meta($p->ID, 'tse_instagram', true),
         ];
     }, tse_posts('tse_short', 20));
 

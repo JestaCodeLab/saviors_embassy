@@ -61,3 +61,9 @@ export function nightsOf(start: string, end: string) {
 export function youtubeId(url: string): string | null {
   return url.match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:shorts\/|embed\/|watch\?(?:.*&)?v=)|youtu\.be\/)([\w-]{11})/)?.[1] ?? null;
 }
+
+// "https://www.instagram.com/reel/CODE/?igsh=…" (also /p/ and /reels/ links).
+export function instagramEmbed(url = ""): string | null {
+  const m = url.trim().match(/^https:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(reels?|p|tv)\/([\w-]+)/);
+  return m ? `https://www.instagram.com/${m[1] === "reels" ? "reel" : m[1]}/${m[2]}/embed/` : null;
+}

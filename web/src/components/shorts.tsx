@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { church } from "@/lib/church";
-import { youtubeId } from "@/lib/format";
+import { instagramEmbed, youtubeId } from "@/lib/format";
 import type { Short } from "@/lib/types";
 import { Icon } from "./icons";
 
@@ -37,7 +37,9 @@ export function Shorts({ shorts }: { shorts: Short[] }) {
               <li key={s.id} className="shrink-0 snap-start">
                 <button type="button" aria-label={`Play short: ${s.title}`} onClick={() => show(i)}
                   className="relative block h-[266px] w-[150px] overflow-hidden rounded-[18px] bg-panel text-left md:h-[412px] md:w-[232px] md:rounded-[22px]">
-                  <Image src={cover(s)} alt="" fill sizes="(max-width: 768px) 150px, 232px" className="object-cover" />
+                  {!s.poster && instagramEmbed(s.instagram)
+                    ? <span aria-hidden className="absolute inset-0 bg-[linear-gradient(160deg,#c8361a,#7d1f0f_45%,#131726)]" />
+                    : <Image src={cover(s)} alt="" fill sizes="(max-width: 768px) 150px, 232px" className="object-cover" />}
                   <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(11,13,20,0.92))]" />
                   <span className="absolute top-3 left-3 rounded-full bg-ink/70 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] max-md:hidden">{s.tag}</span>
                   <span aria-hidden className="round-play absolute top-2.5 right-2.5 size-8 md:top-1/2 md:right-auto md:left-1/2 md:size-[60px] md:-translate-x-1/2 md:-translate-y-1/2">
@@ -72,6 +74,8 @@ export function Shorts({ shorts }: { shorts: Short[] }) {
 function Player({ shorts, index, go, close }: { shorts: Short[]; index: number; go: (i: number) => void; close: () => void }) {
   const s = shorts[index];
   const yt = youtubeId(s.youtube);
+  const ig = !s.video && !yt ? instagramEmbed(s.instagram) : null;
+  const embedded = !!(yt || ig); // these bring their own controls and captions
   const video = useRef<HTMLVideoElement>(null);
   const startY = useRef(0);
   const [time, setTime] = useState({ id: s.id, now: 0, length: 0 });
@@ -87,7 +91,7 @@ function Player({ shorts, index, go, close }: { shorts: Short[]; index: number; 
   }
 
   async function share() {
-    const url = s.youtube || s.video || location.href;
+    const url = s.youtube || s.instagram || s.video || location.href;
     if (navigator.share) return navigator.share({ title: s.title, url }).catch(() => {});
     await navigator.clipboard?.writeText(url);
     setCopied(true);
@@ -115,6 +119,8 @@ function Player({ shorts, index, go, close }: { shorts: Short[]; index: number; 
         ) : yt ? (
           <iframe key={s.id} src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&playsinline=1&rel=0`} title={s.title}
             className="absolute inset-0 size-full" allow="autoplay; encrypted-media; fullscreen" />
+        ) : ig ? (
+          <iframe key={s.id} src={ig} title={s.title} className="absolute inset-x-0 top-8 bottom-0 h-[calc(100%-2rem)] w-full bg-white" allow="autoplay; encrypted-media; fullscreen" />
         ) : (
           <>
             <Image src={cover(s)} alt="" fill sizes="380px" className="object-cover" />
@@ -122,7 +128,7 @@ function Player({ shorts, index, go, close }: { shorts: Short[]; index: number; 
           </>
         )}
 
-        {!yt && <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(11,13,20,0.5),transparent_25%,transparent_55%,rgba(11,13,20,0.9))]" />}
+        {!embedded && <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(11,13,20,0.5),transparent_25%,transparent_55%,rgba(11,13,20,0.9))]" />}
 
         <div aria-hidden className="pointer-events-none absolute inset-x-3.5 top-3.5 flex gap-1">
           {shorts.map((x, i) => (
@@ -138,14 +144,14 @@ function Player({ shorts, index, go, close }: { shorts: Short[]; index: number; 
           </button>
         )}
 
-        {!yt && (
+        {!embedded && (
           <div className="pointer-events-none absolute right-[72px] bottom-[18px] left-4 flex flex-col gap-2">
             <span className="self-start rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-ink">{s.tag}</span>
             <span className="font-display text-lg font-bold leading-tight drop-shadow">{s.title}</span>
             <span className="text-[13px] text-sand">{church.name}{s.video && ` · ${clock(t.now)}`}</span>
           </div>
         )}
-        <div className={`absolute right-3 flex flex-col gap-2.5 ${yt ? "top-24" : "bottom-[18px]"}`}>
+        <div className={`absolute right-3 flex flex-col gap-2.5 ${embedded ? "top-24" : "bottom-[18px]"}`}>
           {s.video && <button type="button" aria-label={muted ? "Turn sound on" : "Turn sound off"} onClick={() => setMuted(!muted)} className={round}><Icon name={muted ? "muted" : "sound"} size={20} /></button>}
           <button type="button" aria-label="Share short" onClick={share} className={round}><Icon name={copied ? "check" : "share"} size={20} /></button>
         </div>

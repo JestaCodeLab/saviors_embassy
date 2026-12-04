@@ -51,7 +51,7 @@ export type Banner = {
 
 export type Pastor = { photo: string; word: string; bio: string };
 
-export type Short = { id: string; title: string; tag: string; poster: string; video: string; youtube: string };
+export type Short = { id: string; title: string; tag: string; poster: string; video: string; youtube: string; instagram?: string };
 
 export type Giving = {
   momoNetwork: string;
