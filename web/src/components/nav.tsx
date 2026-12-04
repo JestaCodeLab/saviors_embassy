@@ -74,9 +74,11 @@ export function Header({ loginUrl }: { loginUrl: string }) {
             </p>
           </section>
           <div className="flex gap-2 px-4 pt-3 pb-7">
-            {church.phones.slice(0, 2).map((phone, i) => (
+            {/* With a Login link, it takes the second number's place. */}
+            {church.phones.slice(0, loginUrl ? 1 : 2).map((phone, i) => (
               <a key={phone} href={telHref(phone)} className={`${i ? "btn-ghost" : "btn-gold"} h-[50px] flex-1 px-2 text-[13px]`}>{i ? "" : "Call "}{localPhone(phone)}</a>
             ))}
+            {loginUrl && <a href={loginUrl} className="btn-ghost h-[50px] flex-1 px-2 text-[13px]"><Icon name="login" size={16} />Login</a>}
           </div>
         </div>
       </dialog>
