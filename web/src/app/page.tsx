@@ -44,7 +44,7 @@ function BannerSlide({ banner: b, first }: { banner: Banner; first: boolean }) {
   return (
     <div className="contents">
       <BannerPicture web={b.image} mobile={b.mobileImage} first={first} />
-      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,13,20,0.2)_0%,rgba(11,13,20,0.72)_55%,#0b0d14_100%)]" />
+      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,13,20,0.08)_0%,rgba(11,13,20,0.52)_55%,#0b0d14_100%)]" />
       <div className="wrap relative self-end pt-10 pb-12 md:px-20 md:pt-[120px] md:pb-24">
         <div className="flex flex-col gap-3.5 md:gap-6 lg:w-[45%]">
         {b.eyebrow && <p className="eyebrow max-md:text-[11px]">{b.eyebrow}</p>}
@@ -80,7 +80,7 @@ export default async function Home() {
           : [
               <div key="welcome" className="contents">
         <Image src="/images/worship.jpg" alt="Members of The Saviors Embassy worshipping" fill preload sizes="100vw" className="hero-photo object-cover object-[38%_center] md:object-[center_30%]" />
-        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,13,20,0.2)_0%,rgba(11,13,20,0.72)_55%,#0b0d14_100%)]" />
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,13,20,0.08)_0%,rgba(11,13,20,0.52)_55%,#0b0d14_100%)]" />
         <div className="wrap relative flex flex-wrap items-end justify-between gap-10 pb-12 md:px-20 md:pt-[120px] md:pb-24">
           <div className="hero-rise flex min-w-0 flex-[1_1_560px] flex-col gap-3.5 md:gap-6 lg:flex-[0_0_45%]">
             <p className="eyebrow max-md:text-[11px]"><span className="max-md:hidden">{church.tagline} · </span>{church.address}</p>
@@ -140,7 +140,7 @@ export default async function Home() {
         ),
               <div key="sermons" className="contents">
           <Image src="/images/ministering.jpg" alt="Pastor BB Gilord ministering" fill sizes="100vw" className="object-cover object-[center_20%]" />
-          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,13,20,0.45)_0%,rgba(11,13,20,0.75)_55%,#0b0d14_100%)]" />
+          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,13,20,0.28)_0%,rgba(11,13,20,0.58)_55%,#0b0d14_100%)]" />
           <div className="wrap relative flex flex-wrap items-center justify-between gap-10 self-end pt-10 pb-12 md:px-20 md:pt-[120px] md:pb-24">
             <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-3.5 md:gap-6 lg:flex-[0_0_45%]">
               <p className="eyebrow max-md:text-[11px]">Sermon library</p>
