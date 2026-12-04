@@ -227,7 +227,10 @@ export default async function Home() {
           </div>
           <ul className="hidden grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6 md:grid">
             {latest.map((s, i) => (
-              <li key={s.id} className="flex flex-col gap-4 rounded-[20px] bg-panel p-6">
+              <li key={s.id} className="flex flex-col gap-4 overflow-hidden rounded-[20px] bg-panel p-6">
+                <div className="relative -mx-6 -mt-6 aspect-4/3">
+                  <Image src={s.image} alt="" fill sizes="33vw" className="object-cover object-top" />
+                </div>
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[13px] font-semibold text-muted">{s.dateLabel}</span>
                   <PlayButton items={latest} index={i} className="round-play size-12" />

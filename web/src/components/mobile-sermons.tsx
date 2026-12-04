@@ -92,7 +92,7 @@ export function MobileSermons({ items, series }: { items: Item[]; series: Series
             <li key={s.id}>
               <button type="button" aria-label={`Play ${s.title}, ${meta(s)}`} onClick={() => play(rows.map(toTrack), i)}
                 className="flex w-full items-center gap-3 rounded-[18px] bg-panel p-2.5 text-left">
-                <Image src={s.image} alt="" width={56} height={56} className="size-14 rounded-xl object-cover object-[center_25%]" />
+                <Image src={s.image} alt="" width={56} height={56} className="size-14 rounded-xl object-cover" />
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="text-[15px] font-semibold">{s.title}</span>
                   <span className="text-xs text-muted">{meta(s)}</span>

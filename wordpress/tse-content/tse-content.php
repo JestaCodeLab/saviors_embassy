@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Saviors Embassy Content
  * Description: Events, sermons, series and giving details for the church website.
- * Version: 1.6.0
+ * Version: 1.7.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  */
@@ -462,6 +462,7 @@ function tse_content() {
             'service' => $m('service'),
             'preacher' => $m('preacher'),
             'audiomackUrl' => $m('audiomack'),
+            'image' => get_the_post_thumbnail_url($p, 'medium_large') ?: '',
             'series' => $m('series'),
             'part' => (int) $m('part'),
         ];

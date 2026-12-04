@@ -21,7 +21,8 @@ export function toItems(sermons: Sermon[], series: Series[]): Item[] {
     .sort((a, b) => b.date.localeCompare(a.date))
     .map((s) => ({
       ...s,
-      image: s.image || art(s.service),
+      // Own picture, else the series artwork, else a photo for that service.
+      image: s.image || series.find((x) => x.slug === s.series)?.image || art(s.service),
       embed: audiomackEmbed(s.audiomackUrl),
       dateLabel: shortDate(s.date).replace(",", ""),
       dayLabel: dayDate(s.date).replace(",", ""),

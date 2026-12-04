@@ -58,7 +58,7 @@ export function Library({ items }: { items: Item[] }) {
       <ul className="flex flex-col gap-1.5 md:gap-2">
         {shown.map((s, i) => (
           <li key={s.id} className="flex items-center gap-3 rounded-[18px] bg-panel p-2.5 md:gap-5 md:rounded-2xl md:px-4 md:py-3.5">
-            <Image src={s.image} alt="" width={72} height={72} className="size-14 rounded-xl object-cover object-[center_25%] md:size-[72px]" />
+            <Image src={s.image} alt="" width={72} height={72} className="size-14 rounded-xl object-cover md:size-[72px]" />
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
               <span className="text-[15px] font-semibold leading-tight md:font-display md:text-[17px]">{s.title}</span>
               <span className="text-xs text-muted md:text-sm">{s.service} · <span className="max-md:hidden">{s.preacher}</span><span className="md:hidden">{s.dayLabel}</span></span>
@@ -86,7 +86,8 @@ export function SeriesParts({ items }: { items: Item[] }) {
     <ol className="flex flex-col gap-1.5 md:gap-2">
       {items.map((s, i) => (
         <li key={s.id} className={`flex items-center gap-3.5 rounded-[18px] border bg-panel p-3.5 md:gap-5 md:rounded-2xl md:px-5 md:py-4 ${current?.id === s.id ? "border-gold/50" : "border-transparent"}`}>
-          <span className="w-9 font-display text-lg font-bold text-gold md:w-16 md:text-[28px]">{String(s.part).padStart(2, "0")}</span>
+          <span className="w-7 font-display text-lg font-bold text-gold md:w-14 md:text-[28px]">{String(s.part).padStart(2, "0")}</span>
+          <Image src={s.image} alt="" width={72} height={72} className="size-14 shrink-0 rounded-xl object-cover md:size-[72px]" />
           <div className="flex min-w-0 flex-1 flex-col-reverse gap-1 md:flex-col md:gap-1.5">
             <span className="text-xs text-muted md:font-bold md:uppercase md:tracking-[0.14em]">Part {s.part} · {s.dayLabel}</span>
             <span className="text-[15px] font-semibold md:font-display md:text-[17px]">{s.title}</span>
