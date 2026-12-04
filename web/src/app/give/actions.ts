@@ -20,7 +20,11 @@ export async function give(_prev: string, form: FormData): Promise<string> {
   if (!Number.isFinite(amount) || amount < MIN || amount > MAX) return `Enter an amount between GH₵${MIN.toLocaleString("en")} and GH₵${MAX.toLocaleString("en")}.`;
 
   const key = process.env.PAYSTACK_SECRET_KEY;
-  if (!key) return "Online giving is not set up yet.";
+  // Gifts must settle to the church's subaccount, so never charge without one.
+  const subaccount = process.env.PAYSTACK_SUBACCOUNT?.trim();
+  if (!key || !subaccount?.startsWith("ACCT_")) return "Online giving is not set up yet.";
+  // Who pays Paystack's fee: the main account (Paystack's default) or the subaccount.
+  const bearer = process.env.PAYSTACK_FEE_BEARER === "subaccount" ? "subaccount" : "account";
 
   let url: string;
   try {
@@ -32,6 +36,8 @@ export async function give(_prev: string, form: FormData): Promise<string> {
         amount: Math.round(amount * 100), // pesewas
         currency: "GHS",
         channels,
+        subaccount,
+        bearer,
         callback_url: `${process.env.SITE_URL || "http://localhost:3000"}/give/thanks`,
         metadata: { custom_fields: [{ display_name: "Giving type", variable_name: "giving_type", value: kind }] },
       }),
