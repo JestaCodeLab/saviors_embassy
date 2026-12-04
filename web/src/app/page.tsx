@@ -28,7 +28,7 @@ function BannerSlide({ banner: b, first }: { banner: Banner; first: boolean }) {
         {b.text && <p className="max-w-[560px] text-[15px] leading-relaxed text-sand md:text-[19px]">{b.text}</p>}
         {buttons.length > 0 && (
           <div className="flex flex-wrap gap-2.5 md:gap-3 md:pt-2">
-            {buttons.map(([label, link, style]) => <a key={style} href={link} className={`${style} max-md:flex-1 max-md:px-3 max-md:py-3.5 max-md:text-[15px]`}>{label}</a>)}
+            {buttons.map(([label, link, style]) => <Link key={style} href={link} className={`${style} max-md:flex-1 max-md:px-3 max-md:py-3.5 max-md:text-[15px]`}>{label}</Link>)}
           </div>
         )}
         </div>
