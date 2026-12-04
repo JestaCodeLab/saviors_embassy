@@ -8,9 +8,9 @@ const heading = "mb-1 text-[13px] font-bold uppercase tracking-[0.18em] text-cre
 export function Footer() {
   const year = 2026;
   return (
-    <footer className="text-sand md:border-t md:border-white/10 md:bg-night">
-      <div className="wrap flex flex-col gap-12 py-6 md:pt-[72px] md:pb-8">
-        <div className="hidden gap-10 md:grid md:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
+    <footer className="mt-9 border-t border-white/10 bg-night text-sand md:mt-0">
+      <div className="wrap flex flex-col gap-10 pt-10 pb-6 md:gap-12 md:pt-[72px] md:pb-8">
+        <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(220px,1fr))] md:gap-10">
           <div className="flex flex-col gap-4">
             <Image src="/images/logo.png" alt={`${church.name} logo`} width={88} height={88} />
             <p className="display max-w-52 text-lg tracking-[0.03em] text-cream">{church.name}</p>
@@ -30,9 +30,9 @@ export function Footer() {
             {nav.slice(1).map((l) => <Link key={l.href} href={l.href}>{l.href === "/about" ? "About us" : l.label}</Link>)}
           </div>
         </div>
-        <div className="flex flex-wrap justify-between gap-3 text-xs text-[#9c9990] max-md:justify-center md:border-t md:border-white/10 md:pt-6 md:text-[13px]">
+        <div className="flex flex-wrap justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#9c9990] md:text-[13px]">
           <span>© {year} {church.name} · {church.tagline}</span>
-          <span className="hidden gap-4 md:flex">
+          <span className="flex flex-wrap gap-4">
             {church.socials.length ? church.socials.map((s) => <a key={s.url} href={s.url}>{s.label}</a>) : ph("", "[Social media links]")}
           </span>
         </div>

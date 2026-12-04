@@ -8,8 +8,8 @@ import { church, localPhone, nav, services, telHref } from "@/lib/church";
 import { Icon, type IconName } from "./icons";
 
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
-// These two screens have their own artwork header on phones.
-const immersive = (path: string) => /^\/(events|sermons\/series)\/.+/.test(path);
+// Sermon series pages have their own artwork header on phones.
+const immersive = (path: string) => /^\/sermons\/series\/.+/.test(path);
 
 export function Header({ loginUrl }: { loginUrl: string }) {
   const path = usePathname();
