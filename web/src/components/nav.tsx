@@ -61,9 +61,9 @@ export function Header({ loginUrl }: { loginUrl: string }) {
           <nav aria-label="Menu" className="flex flex-col px-6 pt-6">
             {nav.map((l) => (
               <Link key={l.href} href={l.href} onClick={() => menu.current?.close()} aria-current={isActive(path, l.href) ? "page" : undefined}
-                className="display flex items-center justify-between border-b border-white/10 py-4 text-2xl aria-[current=page]:text-gold">
+                className="display flex items-center justify-between border-b border-white/10 py-3.5 text-base aria-[current=page]:text-gold">
                 {l.href === "/give" ? "Give & Partner" : l.label}
-                <Icon name="right" size={20} />
+                <Icon name="right" size={18} />
               </Link>
             ))}
           </nav>

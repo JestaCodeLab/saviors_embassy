@@ -157,6 +157,8 @@ export default async function Home() {
         </section>
       )}
 
+      {/* On phones the Shorts move up to sit right under the events. */}
+      <div className="max-md:flex max-md:flex-col max-md:*:w-full max-md:*:min-w-0">
       {/* Weekly rhythm */}
       <section className="wrap flex flex-col gap-3.5 pt-9 max-md:px-0 md:gap-10 md:py-24">
         <div className="flex flex-wrap items-end justify-between gap-4 max-md:items-baseline max-md:px-5">
@@ -251,7 +253,7 @@ export default async function Home() {
         </section>
       )}
 
-      {shorts.length > 0 && <Shorts shorts={shorts} />}
+      {shorts.length > 0 && <div className="max-md:order-first"><Shorts shorts={shorts} /></div>}
 
       <GalleryRow />
 
@@ -310,6 +312,7 @@ export default async function Home() {
           <a href={church.directionsUrl} className="btn-ghost h-12 text-sm">Get directions</a>
         </div>
       </section>
+      </div>
     </>
   );
 }

@@ -163,6 +163,10 @@ function Player({ shorts, index, go, close }: { shorts: Short[]; index: number; 
             <span className="text-[13px] text-sand">{church.name}{s.video && ` · ${clock(t.now)}`}</span>
           </div>
         )}
+        {/* Phones: unseen tap areas at the far edges. They stop short of the close button and the video's own controls. */}
+        {shorts.length > 1 && ([["Previous short", -1, "left-0"], ["Next short", 1, "right-0"]] as const).map(([label, step, side]) => (
+          <button key={label} type="button" aria-label={label} onClick={() => go(index + step)} className={`absolute top-24 bottom-28 w-1/5 md:hidden ${side}`} />
+        ))}
         <div className={`absolute right-3 flex flex-col gap-2.5 ${embedded ? "top-24" : "bottom-[18px]"}`}>
           {s.video && <button type="button" aria-label={muted ? "Turn sound on" : "Turn sound off"} onClick={() => setMuted(!muted)} className={round}><Icon name={muted ? "muted" : "sound"} size={20} /></button>}
           <button type="button" aria-label="Share short" onClick={share} className={round}><Icon name={copied ? "check" : "share"} size={20} /></button>
