@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { give } from "@/app/give/actions";
 import { givingTypes, quickAmounts } from "@/lib/church";
 import type { Giving } from "@/lib/types";
@@ -12,7 +13,12 @@ const step = "label-caps mb-2.5 block text-muted";
 const chip = "rounded-full border border-cream/20 px-4 py-2.5 text-sm font-medium text-sand aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:font-bold aria-pressed:text-ink";
 
 export function GiveCard({ giving: g }: { giving: Giving }) {
-  const [error, action, pending] = useActionState(give, "");
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  // "starting": creating the payment. "open": Paystack's popup is on screen.
+  const [stage, setStage] = useState<"idle" | "starting" | "open">("idle");
+  const pending = stage !== "idle";
   // Controlled so entries survive a failed submit.
   const [kind, setKind] = useState(givingTypes[0]);
   const [amount, setAmount] = useState("");
@@ -29,14 +35,58 @@ export function GiveCard({ giving: g }: { giving: Giving }) {
   ];
   const bankRows = [["Bank", g.bankName], ["Branch", g.bankBranch], ["Account name", g.bankAccountName], ["Account number", g.bankAccountNumber]].filter(([, v]) => v);
 
+  async function pay(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (pending || method === "bank") return;
+    const form = new FormData(e.currentTarget);
+    setError("");
+    setNotice("");
+    setStage("starting");
+    try {
+      const result = await give(form);
+      if ("error" in result) {
+        setError(result.error);
+        setStage("idle");
+        return;
+      }
+      try {
+        // Loaded only when needed; it touches the browser as soon as it is imported.
+        const { default: PaystackPop } = await import("@paystack/inline-js");
+        new PaystackPop().resumeTransaction(result.accessCode, {
+          onLoad: () => setStage("open"),
+          // The thank-you page checks the payment with Paystack before saying it arrived.
+          onSuccess: ({ reference }) => router.push(`/give/thanks?reference=${encodeURIComponent(reference)}`),
+          onCancel: () => {
+            setStage("idle");
+            setNotice("Payment window closed. You have not been charged unless you approved a prompt.");
+          },
+          onError: () => location.assign(result.url),
+        });
+      } catch {
+        // If the popup cannot run (blocked or offline script), use Paystack's page.
+        location.assign(result.url);
+      }
+    } catch {
+      setError("We couldn’t start the payment. Please check your connection and try again.");
+      setStage("idle");
+    }
+  }
+
   async function copyAccount() {
     await navigator.clipboard?.writeText(g.bankAccountNumber);
     setCopied(true);
   }
 
   return (
-    <form action={action} className="flex flex-col gap-6">
+    <form onSubmit={pay} className="flex flex-col gap-6">
       <input type="hidden" name="kind" value={kind} />
+      {stage === "starting" && (
+        <div role="status" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-ink/95 p-6 text-center">
+          <Icon name="spinner" size={44} className="animate-spin text-gold" />
+          <p className="display text-xl">Opening Paystack</p>
+          <p className="max-w-xs text-sm text-muted">Please don&apos;t close or refresh this page.</p>
+        </div>
+      )}
       <input type="hidden" name="channel" value={method} />
 
       <fieldset>
@@ -96,10 +146,11 @@ export function GiveCard({ giving: g }: { giving: Giving }) {
             <p className="text-sm text-muted">Prefer to send it yourself? {g.momoNetwork} <strong className="text-cream">{g.momoNumber}</strong>{g.momoName && ` (${g.momoName})`}. Use one way only, so you are not charged twice.</p>
           )}
           {error && <p role="alert" className="text-gold">{error}</p>}
+          {notice && <p role="status" className="text-sm text-muted">{notice}</p>}
           <button disabled={pending} className="btn-gold h-14 w-full disabled:opacity-60">
             {pending ? "Opening Paystack…" : <>Give {amount && `GH₵${amount}`} · {kind}<Icon name="arrow" /></>}
           </button>
-          <p className="flex items-center justify-center gap-2 text-xs text-muted"><Icon name="lock" size={13} />You pay on Paystack&apos;s secure page.</p>
+          <p className="flex items-center justify-center gap-2 text-xs text-muted"><Icon name="lock" size={13} />Secured by Paystack.</p>
         </>
       )}
     </form>

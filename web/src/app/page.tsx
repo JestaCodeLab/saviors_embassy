@@ -87,23 +87,33 @@ export default async function Home() {
         </div>
         </div>,
               e && (
-          <div key="event" className="contents">
-            {e.flyer && <Image src={e.flyer} alt="" aria-hidden fill sizes="100vw" className="scale-110 object-cover opacity-40 blur-md" />}
-            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,13,20,0.45)_0%,rgba(11,13,20,0.75)_55%,#0b0d14_100%)]" />
-            <div className="wrap relative flex flex-wrap items-center justify-between gap-10 self-end pt-10 pb-12 md:px-20 md:pt-[120px] md:pb-24">
-              <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-3.5 md:gap-6 lg:flex-[0_0_45%]">
-                <p className="eyebrow max-md:text-[11px]">{starts!.date}</p>
-                <h2 className="display text-[28px] leading-[1.15] md:text-[clamp(34px,4.2vw,60px)] md:leading-[1.1]">{e.title}</h2>
-                {e.theme && <p className="font-serif text-xl text-gold italic md:text-[28px]">{e.theme}{e.scripture && ` — ${e.scripture}`}</p>}
-                <p className="text-[15px] leading-relaxed text-sand md:text-[19px]">{ordinalRange(e.startsAt, e.endsAt)} · {e.timeLabel}<br />{e.venue}</p>
-                <div className="flex gap-2.5 md:flex-wrap md:gap-3 md:whitespace-nowrap md:pt-2">
-                  <Link href={`/events/${e.slug}`} className="btn-gold max-md:flex-1 max-md:px-3 max-md:py-3.5 max-md:text-[15px]">Event details<Icon name="arrow" className="max-md:hidden" /></Link>
-                  <a href={calendarUrl(e)} className="btn-ghost max-md:flex-1 max-md:px-3 max-md:py-3.5 max-md:text-[15px]"><Icon name="calendar" className="max-md:hidden" />Add to calendar</a>
+              <div key="event" className="contents">
+                {/* A plain backdrop: the flyer carries its own picture and text. */}
+                <div aria-hidden className="absolute inset-0 bg-[radial-gradient(90%_80%_at_75%_40%,rgba(242,183,5,0.16),transparent_60%),radial-gradient(70%_70%_at_0%_100%,rgba(200,54,26,0.18),transparent_70%),linear-gradient(180deg,#131726,#0b0d14)]" />
+                <div className="wrap relative flex flex-col items-center gap-5 self-center pt-6 pb-10 md:flex-row md:justify-between md:gap-12 md:px-20 md:py-16">
+                  {e.flyer && (
+                    <Link href={`/events/${e.slug}`} className="flex shrink-0 justify-center md:order-2 md:w-[40%]">
+                      <Image src={e.flyer} alt={`${e.title} flyer`} width={900} height={1274} sizes="(max-width: 768px) 70vw, 40vw"
+                        className="h-auto max-h-[250px] w-auto rounded-2xl shadow-[0_30px_70px_rgba(0,0,0,0.55)] ring-1 ring-gold/30 md:max-h-[560px] md:max-w-full" />
+                    </Link>
+                  )}
+                  <div className="flex min-w-0 flex-col items-center gap-3 text-center md:order-1 md:w-1/2 md:items-start md:gap-5 md:text-left">
+                    <span className="badge self-center bg-ember text-white md:self-start">{starts!.date}</span>
+                    <h2 className="display text-[26px] leading-[1.15] md:text-[clamp(32px,3.6vw,56px)] md:leading-[1.08]">{e.title}</h2>
+                    {e.theme && <p className="font-serif text-lg text-gold italic md:text-[26px]">{e.theme}{e.scripture && ` — ${e.scripture}`}</p>}
+                    <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-sand md:justify-start md:text-base">
+                      {([["calendar", ordinalRange(e.startsAt, e.endsAt)], ["clock", e.timeLabel], ["pin", e.venue]] as const).filter(([, v]) => v).map(([icon, v]) => (
+                        <li key={icon} className="flex items-center gap-2"><Icon name={icon} size={17} className="text-gold" />{v}</li>
+                      ))}
+                    </ul>
+                    <div className="w-full max-w-[420px] max-md:hidden"><Countdown to={e.startsAt} seconds /></div>
+                    <div className="flex w-full gap-2.5 md:w-auto md:flex-wrap md:gap-3 md:whitespace-nowrap">
+                      <Link href={`/events/${e.slug}`} className="btn-gold max-md:flex-1 max-md:px-3 max-md:py-3.5 max-md:text-[15px]">Event details<Icon name="arrow" className="max-md:hidden" /></Link>
+                      <a href={calendarUrl(e)} className="btn-ghost max-md:flex-1 max-md:px-3 max-md:py-3.5 max-md:text-[15px]"><Icon name="calendar" className="max-md:hidden" />Add to calendar</a>
+                    </div>
+                  </div>
                 </div>
               </div>
-              {e.flyer && <Image src={e.flyer} alt={`${e.title} flyer`} width={340} height={481} sizes="340px" className="h-auto w-full max-w-[340px] rotate-2 rounded-[20px] shadow-[0_30px_70px_rgba(0,0,0,0.55)] max-lg:hidden" />}
-            </div>
-          </div>
         ),
               <div key="sermons" className="contents">
           <Image src="/images/ministering.jpg" alt="Pastor BB Gilord ministering" fill sizes="100vw" className="object-cover object-[center_20%]" />
