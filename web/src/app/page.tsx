@@ -94,22 +94,22 @@ export default async function Home() {
                   {e.flyer && (
                     <Link href={`/events/${e.slug}`} className="flex shrink-0 justify-center md:order-2 md:w-[40%]">
                       <Image src={e.flyer} alt={`${e.title} flyer`} width={900} height={1274} sizes="(max-width: 768px) 70vw, 40vw"
-                        className="h-auto max-h-[250px] w-auto rounded-2xl shadow-[0_30px_70px_rgba(0,0,0,0.55)] ring-1 ring-gold/30 md:max-h-[560px] md:max-w-full" />
+                        className="h-auto max-h-[390px] w-auto max-w-[calc(100vw-112px)] rounded-2xl shadow-[0_30px_70px_rgba(0,0,0,0.55)] ring-1 ring-gold/30 md:max-h-[560px] md:max-w-full" />
                     </Link>
                   )}
                   <div className="flex min-w-0 flex-col items-center gap-3 text-center md:order-1 md:w-1/2 md:items-start md:gap-5 md:text-left">
                     <span className="badge self-center bg-ember text-white md:self-start">{starts!.date}</span>
-                    <h2 className="display text-[26px] leading-[1.15] md:text-[clamp(32px,3.6vw,56px)] md:leading-[1.08]">{e.title}</h2>
-                    {e.theme && <p className="font-serif text-lg text-gold italic md:text-[26px]">{e.theme}{e.scripture && ` — ${e.scripture}`}</p>}
-                    <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-sand md:justify-start md:text-base">
+                    <h2 className="max-md:sr-only display text-[26px] leading-[1.15] md:text-[clamp(32px,3.6vw,56px)] md:leading-[1.08]">{e.title}</h2>
+                    {e.theme && <p className="max-md:hidden font-serif text-lg text-gold italic md:text-[26px]">{e.theme}{e.scripture && ` — ${e.scripture}`}</p>}
+                    <ul className="max-md:hidden flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-sand md:justify-start md:text-base">
                       {([["calendar", ordinalRange(e.startsAt, e.endsAt)], ["clock", e.timeLabel], ["pin", e.venue]] as const).filter(([, v]) => v).map(([icon, v]) => (
                         <li key={icon} className="flex items-center gap-2"><Icon name={icon} size={17} className="text-gold" />{v}</li>
                       ))}
                     </ul>
                     <div className="w-full max-w-[420px] max-md:hidden"><Countdown to={e.startsAt} seconds /></div>
-                    <div className="flex w-full gap-2.5 md:w-auto md:flex-wrap md:gap-3 md:whitespace-nowrap">
-                      <Link href={`/events/${e.slug}`} className="btn-gold max-md:flex-1 max-md:px-3 max-md:py-3.5 max-md:text-[15px]">Event details<Icon name="arrow" className="max-md:hidden" /></Link>
-                      <a href={calendarUrl(e)} className="btn-ghost max-md:flex-1 max-md:px-3 max-md:py-3.5 max-md:text-[15px]"><Icon name="calendar" className="max-md:hidden" />Add to calendar</a>
+                    <div className="flex justify-center gap-2.5 md:w-auto md:justify-start md:flex-wrap md:gap-3 md:whitespace-nowrap">
+                      <Link href={`/events/${e.slug}`} className="btn-gold max-md:px-8 max-md:py-3.5 max-md:text-[15px]">Event details<Icon name="arrow" /></Link>
+                      <a href={calendarUrl(e)} className="btn-ghost max-md:hidden"><Icon name="calendar" />Add to calendar</a>
                     </div>
                   </div>
                 </div>

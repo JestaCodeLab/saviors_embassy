@@ -10,7 +10,9 @@ import { Icon, type IconName } from "./icons";
 type Method = "mobile_money" | "card" | "bank";
 
 const step = "label-caps mb-2.5 block text-muted";
-const chip = "rounded-full border border-cream/20 px-4 py-2.5 text-sm font-medium text-sand aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:font-bold aria-pressed:text-ink";
+// One swipeable row on phones; wraps on wider screens.
+const row = "flex gap-2 overflow-x-auto [scrollbar-width:none] md:flex-wrap";
+const chip = "shrink-0 whitespace-nowrap rounded-full border border-cream/20 px-4 py-2.5 text-sm font-medium text-sand aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:font-bold aria-pressed:text-ink";
 
 export function GiveCard({ giving: g }: { giving: Giving }) {
   const router = useRouter();
@@ -89,9 +91,9 @@ export function GiveCard({ giving: g }: { giving: Giving }) {
       )}
       <input type="hidden" name="channel" value={method} />
 
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className={step}>Giving type</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className={row}>
           {givingTypes.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={chip}>{k}</button>)}
         </div>
       </fieldset>
@@ -131,7 +133,7 @@ export function GiveCard({ giving: g }: { giving: Giving }) {
               </span>
             </label>
             {quickAmounts.length > 0 && (
-              <div role="group" aria-label="Quick amounts" className="mt-2.5 flex flex-wrap gap-2">
+              <div role="group" aria-label="Quick amounts" className={`mt-2.5 ${row}`}>
                 {quickAmounts.map((q) => <button key={q} type="button" aria-pressed={amount === q} onClick={() => setAmount(q)} className={chip}>GH₵{q}</button>)}
               </div>
             )}

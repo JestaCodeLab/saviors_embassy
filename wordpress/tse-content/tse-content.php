@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Saviors Embassy Content
  * Description: Events, sermons, series and giving details for the church website.
- * Version: 1.5.0
+ * Version: 1.6.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  */
@@ -355,6 +355,48 @@ add_filter('login_headerurl', function () {
 add_filter('login_headertext', function () {
     return get_bloginfo('name');
 });
+
+/* ---------- Cover pictures for Instagram Reels ---------- */
+
+// When a short has an Instagram link but no cover, save the Reel's public preview
+// picture into the Media Library. Instagram may refuse; then upload a cover by hand.
+function tse_fetch_reel_cover($id) {
+    $link = (string) get_post_meta($id, 'tse_instagram', true);
+    if (has_post_thumbnail($id) || !preg_match('~^https://(www\.)?instagram\.com/([\w.]+/)?(reels?|p|tv)/[\w-]+~', $link)) {
+        return;
+    }
+    $page = wp_safe_remote_get($link, ['timeout' => 10, 'redirection' => 3]);
+    if (is_wp_error($page) || !preg_match('~<meta property="og:image" content="([^"]+)"~', wp_remote_retrieve_body($page), $m)) {
+        return;
+    }
+    $image = html_entity_decode($m[1], ENT_QUOTES);
+    $host = (string) wp_parse_url($image, PHP_URL_HOST);
+    if (!preg_match('~(^|\.)(cdninstagram\.com|fbcdn\.net)$~', $host)) {
+        return;
+    }
+    require_once ABSPATH . 'wp-admin/includes/media.php';
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+
+    $file = download_url($image, 15);
+    if (is_wp_error($file)) {
+        return;
+    }
+    // Instagram's addresses do not end in a plain file name, so give it one.
+    $attachment = media_handle_sideload(['name' => "reel-$id.jpg", 'tmp_name' => $file], $id);
+    if (is_wp_error($attachment)) {
+        wp_delete_file($file);
+        return;
+    }
+    set_post_thumbnail($id, $attachment);
+}
+
+// Runs after the fields and any chosen Featured image are saved.
+add_action('wp_after_insert_post', function ($id, $post) {
+    if ($post->post_type === 'tse_short' && $post->post_status === 'publish') {
+        tse_fetch_reel_cover($id);
+    }
+}, 10, 2);
 
 /* ---------- Public read-only feed ---------- */
 

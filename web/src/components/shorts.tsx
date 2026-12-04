@@ -34,12 +34,15 @@ export function Shorts({ shorts }: { shorts: Short[] }) {
           </div>
           <ul className="rail snap-x gap-2.5 md:gap-4 md:px-0 md:pb-2">
             {shorts.map((s, i) => (
-              <li key={s.id} className="shrink-0 snap-start">
+              <li key={s.id} className="w-[calc((100%+10px)/1.5)] shrink-0 snap-start scroll-ml-5 md:w-[calc((100%-48px)/3.4)] lg:w-[calc((100%-64px)/4.4)]">
                 <button type="button" aria-label={`Play short: ${s.title}`} onClick={() => show(i)}
-                  className="relative block h-[266px] w-[150px] overflow-hidden rounded-[18px] bg-panel text-left md:h-[412px] md:w-[232px] md:rounded-[22px]">
-                  {!s.poster && instagramEmbed(s.instagram)
+                  className="relative block aspect-9/16 w-full overflow-hidden rounded-[18px] bg-panel text-left md:rounded-[22px]">
+                  {!s.poster && s.video
+                    // No cover uploaded: show a frame from the video itself.
+                    ? <video aria-hidden tabIndex={-1} src={`${s.video}#t=0.5`} preload="metadata" muted playsInline className="pointer-events-none absolute inset-0 size-full object-cover" />
+                    : !s.poster && instagramEmbed(s.instagram)
                     ? <span aria-hidden className="absolute inset-0 bg-[linear-gradient(160deg,#c8361a,#7d1f0f_45%,#131726)]" />
-                    : <Image src={cover(s)} alt="" fill sizes="(max-width: 768px) 150px, 232px" className="object-cover" />}
+                    : <Image src={cover(s)} alt="" fill sizes="(max-width: 768px) 66vw, 23vw" className="object-cover" />}
                   <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(11,13,20,0.92))]" />
                   <span className="absolute top-3 left-3 rounded-full bg-ink/70 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] max-md:hidden">{s.tag}</span>
                   <span aria-hidden className="round-play absolute top-2.5 right-2.5 size-8 md:top-1/2 md:right-auto md:left-1/2 md:size-[60px] md:-translate-x-1/2 md:-translate-y-1/2">
@@ -98,7 +101,7 @@ function Player({ shorts, index, go, close }: { shorts: Short[]; index: number; 
   }
 
   return (
-    <div className="flex h-full items-center justify-center gap-5 md:p-6">
+    <div className="flex h-full items-center justify-center gap-5 md:p-6" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
       <button type="button" aria-label="Close player" onClick={close} className={`${round} absolute top-8 right-4 z-10 md:top-4`}><Icon name="close" size={22} /></button>
       <button type="button" aria-label="Previous short" onClick={() => go(index - 1)} className={`${round} max-md:hidden`}><Icon name="left" size={22} /></button>
 
