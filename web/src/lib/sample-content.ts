@@ -67,6 +67,7 @@ const sermons: Sermon[] = rows.map(([date, service, series, part]) => ({
 }));
 
 export const sampleContent: Content = {
+  albums: [], // event photos form albums automatically
   pastor: { photo: "", word: "", bio: "" }, // empty = built-in photo and placeholders
   shorts: ["worship", "rejoicing", "ministering", "prayer", "master-class-photo", "pastor"].map((image, i) => ({
     id: String(i + 1), title: `[Skit title ${i + 1}]`, tag: "Skit", poster: `/images/${image}.jpg`, video: "", youtube: "",

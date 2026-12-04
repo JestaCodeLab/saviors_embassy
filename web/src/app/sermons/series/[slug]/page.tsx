@@ -46,7 +46,7 @@ async function SeriesView({ slug }: { slug: string }) {
         </div>
         <div className="relative flex min-w-0 flex-col justify-center gap-3 px-5 max-md:-mt-12 md:flex-[1_1_460px] md:gap-4 md:p-10">
           <p className="eyebrow max-md:text-[11px]">Sermon series{parts.length > 0 && ` · ${parts.length} parts`}</p>
-          <h1 className="display text-[32px] font-extrabold md:text-[clamp(26px,2.8vw,38px)]">{s.title}</h1>
+          <h1 className="display text-[24px] font-extrabold md:text-[clamp(24px,2.4vw,34px)]">{s.title}</h1>
           <p className="max-w-[560px] text-[15px] leading-relaxed text-sand md:text-[17px]">{s.description}</p>
           {parts.length > 0 && (
             <div className="flex flex-wrap gap-2.5 pt-1.5 md:gap-3">

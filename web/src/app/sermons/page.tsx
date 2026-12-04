@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ShareButton } from "@/components/actions";
 import { Icon } from "@/components/icons";
 import { MobileSermons } from "@/components/mobile-sermons";
+import { SermonTabs } from "@/components/sermon-tabs";
 import { Library, PlayButton } from "@/components/sermons";
 import { getContent } from "@/lib/content";
 import { toItems } from "@/lib/tracks";
@@ -17,16 +18,21 @@ export default async function Sermons() {
 
   return (
     <>
+      <SermonTabs active="/sermons" className="px-4 pt-5 md:hidden" />
+
       <MobileSermons
         items={items}
         series={series.map((s) => ({ slug: s.slug, title: s.title, image: s.image || "/images/worship.jpg", count: sermons.filter((m) => m.series === s.slug).length }))}
       />
 
       <div className="max-md:hidden">
-      <section className="wrap flex flex-col gap-4 pt-6 md:pt-20 md:pb-10">
+      <section className="wrap flex flex-wrap items-end justify-between gap-6 pt-6 md:pt-20 md:pb-10">
+        <div className="flex flex-col gap-4">
         <p className="eyebrow max-md:hidden">Sermon library</p>
-        <h1 className="h-page max-md:text-[28px]"><span className="max-md:hidden">Listen to the Word</span><span className="md:hidden">Sermons</span></h1>
+        <h1 className="h-page max-md:text-[22px]"><span className="max-md:hidden">Listen to the Word</span><span className="md:hidden">Sermons</span></h1>
         <p className="hidden max-w-[620px] text-lg leading-relaxed text-sand md:block">Catch up on single messages and full sermon series from The Jesus Master Class, Gethsemane Experience, Voices in the Night and our special programmes.</p>
+        </div>
+        <SermonTabs active="/sermons" className="max-md:hidden" />
       </section>
 
       {latest && (

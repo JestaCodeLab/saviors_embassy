@@ -11,7 +11,8 @@ const cover = (s: Short) => s.poster || (youtubeId(s.youtube) ? `https://i.ytimg
 const round = "grid size-12 shrink-0 place-items-center rounded-full bg-cream/15";
 const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
-export function Shorts({ shorts }: { shorts: Short[] }) {
+// grid: every video (Shorts tab). Otherwise the swipeable row on the home page.
+export function Shorts({ shorts, grid = false }: { shorts: Short[]; grid?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState<number | null>(null);
 
@@ -20,21 +21,10 @@ export function Shorts({ shorts }: { shorts: Short[] }) {
     dialog.current?.showModal();
   }
 
-  return (
+  const cards = (
     <>
-      <section className="pt-9 md:border-y md:border-white/5 md:bg-night md:py-[88px]">
-        <div className="wrap flex flex-col gap-3.5 max-md:px-0 md:gap-8">
-          <div className="flex items-baseline justify-between max-md:px-5">
-            <div className="flex flex-col gap-3">
-              <p className="eyebrow max-md:hidden">Shorts</p>
-              <h2 className="h-section max-md:text-lg"><span className="max-md:hidden">Watch in a minute</span><span className="md:hidden">Shorts</span></h2>
-              <p className="hidden max-w-[520px] leading-relaxed text-muted md:block">Short skits from {church.name} — one to two minutes each. Scroll to see more.</p>
-            </div>
-            <span className="text-xs text-muted md:hidden">1–2 min skits</span>
-          </div>
-          <ul className="rail snap-x gap-2.5 md:gap-4 md:px-0 md:pb-2">
             {shorts.map((s, i) => (
-              <li key={s.id} className="w-[calc((100%+10px)/1.5)] shrink-0 snap-start scroll-ml-5 md:w-[calc((100%-48px)/3.4)] lg:w-[calc((100%-64px)/4.4)]">
+              <li key={s.id} className={grid ? "" : "w-[calc((100%+10px)/1.5)] shrink-0 snap-start scroll-ml-5 md:w-[calc((100%-48px)/3.4)] lg:w-[calc((100%-64px)/4.4)]"}>
                 <button type="button" aria-label={`Play short: ${s.title}`} onClick={() => show(i)}
                   className="relative block aspect-9/16 w-full overflow-hidden rounded-[18px] bg-panel text-left md:rounded-[22px]">
                   {!s.poster && s.video
@@ -56,9 +46,28 @@ export function Shorts({ shorts }: { shorts: Short[] }) {
                 </button>
               </li>
             ))}
-          </ul>
+    </>
+  );
+
+  return (
+    <>
+      {grid ? (
+        <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5">{cards}</ul>
+      ) : (
+      <section className="pt-9 md:border-y md:border-white/5 md:bg-night md:py-[88px]">
+        <div className="wrap flex flex-col gap-3.5 max-md:px-0 md:gap-8">
+          <div className="flex items-baseline justify-between max-md:px-5">
+            <div className="flex flex-col gap-3">
+              <p className="eyebrow max-md:hidden">Shorts</p>
+              <h2 className="h-section max-md:text-lg"><span className="max-md:hidden">Watch in a minute</span><span className="md:hidden">Shorts</span></h2>
+              <p className="hidden max-w-[520px] leading-relaxed text-muted md:block">Short skits from {church.name} — one to two minutes each. Scroll to see more.</p>
+            </div>
+            <span className="text-xs text-muted md:hidden">1–2 min skits</span>
+          </div>
+          <ul className="rail snap-x gap-2.5 md:gap-4 md:px-0 md:pb-2">{cards}</ul>
         </div>
       </section>
+      )}
 
       <dialog ref={dialog} aria-label="Shorts player" onClose={() => setOpen(null)}
         onKeyDown={(e) => {

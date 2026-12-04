@@ -25,7 +25,7 @@ export function MobileGive({ giving: g }: { giving: Giving }) {
   return (
     <div className="md:hidden">
       <section className="flex flex-col gap-4 px-4 pt-6">
-        <h1 className="display px-1 text-[28px]">Give</h1>
+        <h1 className="display px-1 text-[22px]">Give</h1>
         <div role="tablist" aria-label="Give or partner" className="grid grid-cols-2 rounded-full bg-panel p-[5px]">
           {(["give", "partner"] as const).map((t) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}

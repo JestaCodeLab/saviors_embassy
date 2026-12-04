@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Countdown } from "@/components/actions";
+import { EventScroller } from "@/components/event-scroller";
+import { GalleryRow } from "@/components/gallery-row";
 import { HeroSlider } from "@/components/hero-slider";
 import { Icon } from "@/components/icons";
 import { PlayButton } from "@/components/sermons";
@@ -9,7 +11,7 @@ import { callPhone, church, localPhone, ph, services, telHref } from "@/lib/chur
 import { getContent, getCountdownLabel, getEvents } from "@/lib/content";
 import { calendarUrl, dayDate, nightsOf, ordinalRange } from "@/lib/format";
 import { toItems } from "@/lib/tracks";
-import type { Banner } from "@/lib/types";
+import type { Banner, ChurchEvent } from "@/lib/types";
 
 const mobileHeading = "display text-lg";
 
@@ -38,15 +40,14 @@ function BannerSlide({ banner: b, first }: { banner: Banner; first: boolean }) {
 }
 
 export default async function Home() {
-  const [{ sermons, series, banners, shorts, pastor }, { upcoming }] = await Promise.all([getContent(), getEvents()]);
+  const [{ sermons, series, banners, shorts, pastor }, { upcoming, past }] = await Promise.all([getContent(), getEvents()]);
   const e = upcoming.find((x) => x.featured) ?? upcoming[0];
   const starts = e ? await getCountdownLabel(e.startsAt) : null;
+  const ordered = [...(e ? [e] : []), ...upcoming.filter((x) => x !== e), ...past];
+  // Past events have no label.
+  const slides = await Promise.all(ordered.map(async (event) => ({ event, label: upcoming.includes(event) ? await getCountdownLabel(event.startsAt) : null })));
   const latest = toItems(sermons, series).slice(0, 3);
   const speakers = e && [e.host, e.guest].filter(Boolean).join(" · ");
-  const nights = e ? nightsOf(e.startsAt, e.endsAt) : [];
-  const dayParts = nights.map((n) => dayDate(n).replace(",", "").split(" "));
-  // "Sun 6 · Mon 7 · Tue 8 Dec"
-  const nightList = dayParts.map(([w, d], i) => `${w} ${d}${i === dayParts.length - 1 ? ` ${dayDate(nights[i]).split(" ").pop()}` : ""}`).join(" · ");
   const word = ph(pastor.word, "[A short personal word from the pastor, or a note on his calling and ministry.]");
 
   return (
@@ -133,17 +134,19 @@ export default async function Home() {
             ]}
       </HeroSlider>
 
-      {e && (
-        <section className="px-4 pt-2 md:hidden">
-          <Link href={`/events/${e.slug}`} className="flex items-center gap-3.5 rounded-[22px] border border-gold/35 bg-panel p-3">
-            {e.flyer && <Image src={e.flyer} alt="" width={76} height={96} className="h-24 w-[76px] rounded-[14px] object-cover" />}
-            <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <span className="badge bg-ember px-2.5 py-1 text-[10px] text-white">{starts!.short}</span>
-              <span className="display text-base">{e.title}</span>
-              <span className="text-[13px] text-muted">{e.theme} · {e.timeLabel}</span>
-            </span>
-            <Icon name="right" size={20} className="text-gold" />
-          </Link>
+      {slides.length > 0 && (
+        <section className="rail snap-x px-4 pt-2 md:hidden">
+          {slides.map(({ event: x, label }) => (
+            <Link key={x.slug} href={`/events/${x.slug}`} className={`flex shrink-0 snap-start scroll-ml-4 items-center gap-3.5 rounded-[22px] border border-gold/35 bg-panel p-3 ${slides.length > 1 ? "w-[88%]" : "w-full"}`}>
+              {x.flyer && <Image src={x.flyer} alt="" width={76} height={96} className="h-24 w-[76px] shrink-0 rounded-[14px] object-cover" />}
+              <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <span className={`badge px-2.5 py-1 text-[10px] ${label ? "bg-ember text-white" : "bg-cream/15 text-sand"}`}>{label?.short ?? "Past event"}</span>
+                <span className="display text-base">{x.title}</span>
+                <span className="text-[13px] text-muted">{[x.theme, x.timeLabel].filter(Boolean).join(" · ")}</span>
+              </span>
+              <Icon name="right" size={20} className="text-gold" />
+            </Link>
+          ))}
         </section>
       )}
 
@@ -174,43 +177,13 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Featured event */}
-      {e && (
+      {/* Featured event first, then the other events */}
+      {slides.length > 0 && (
         <section className="hidden px-8 pt-6 pb-24 md:block">
-          <div className="relative mx-auto max-w-[86rem] overflow-hidden rounded-[32px] border border-gold/25 bg-panel">
-            {e.flyer && <Image src={e.flyer} alt="" aria-hidden fill sizes="100vw" className="object-cover object-[center_80%] opacity-20 blur-[2px]" />}
-            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,#131726_0%,rgba(19,23,38,0.92)_45%,rgba(19,23,38,0.55)_100%)]" />
-            <div className="relative flex flex-wrap items-center gap-14 p-8 lg:p-16">
-              <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-6">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="badge self-center bg-ember px-3.5 py-[7px] text-white">Featured event</span>
-                  <span className="text-[13px] font-bold uppercase tracking-[0.16em] text-gold">{starts!.date}</span>
-                </div>
-                <div className="flex flex-col gap-2.5">
-                  <h2 className="display text-[clamp(30px,3.6vw,52px)] font-extrabold leading-[1.05]">{e.title}</h2>
-                  {e.theme && <p className="font-serif text-[26px] leading-snug text-gold italic">{e.theme} <span className="font-sans text-sm font-semibold text-muted not-italic">{e.scripture}</span></p>}
-                </div>
-                <Countdown to={e.startsAt} seconds />
-                <ul className="flex flex-wrap gap-2">
-                  {[nightList, e.timeLabel.replace("each night", "nightly"), e.venue].filter(Boolean).map((v) => <li key={v} className="rounded-full bg-cream/10 px-4 py-2.5 text-sm font-semibold">{v}</li>)}
-                </ul>
-                <div className="flex flex-wrap gap-6 pt-1">
-                  {([["Host", e.host, e.host.includes("Gilord") ? pastor.photo : ""], ["Guest", e.guest, e.guestPhoto]] as const).filter(([, name]) => name).map(([role, name, photo]) => (
-                    <div key={role} className="flex items-center gap-3">
-                      {photo
-                        ? <Image src={photo} alt="" width={48} height={48} className="size-12 rounded-full border-2 border-gold object-cover object-[center_25%]" />
-                        : <span aria-hidden className="size-12 rounded-full border-2 border-dashed border-cream/40" />}
-                      <span className="flex flex-col gap-0.5"><span className="label-caps text-[11px] text-muted">{role}</span><span className="font-bold">{name}</span></span>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-3 pt-1">
-                  <Link href={`/events/${e.slug}`} className="btn-gold">Event details<Icon name="arrow" /></Link>
-                  <a href={telHref(callPhone)} className="btn-ghost gap-2 px-6"><Icon name="phone" size={16} />{localPhone(callPhone)}</a>
-                </div>
-              </div>
-              {e.flyer && <Image src={e.flyer} alt={`${e.title} flyer`} width={360} height={509} sizes="360px" className="h-auto w-full max-w-[360px] rotate-2 rounded-[20px] shadow-[0_30px_70px_rgba(0,0,0,0.55)]" />}
-            </div>
+          <div className="mx-auto max-w-[86rem]">
+            <EventScroller>
+              {slides.map(({ event, label }) => <EventSlide key={event.slug} event={event} featured={event === e} label={label} pastorPhoto={pastor.photo} />)}
+            </EventScroller>
           </div>
         </section>
       )}
@@ -273,6 +246,8 @@ export default async function Home() {
 
       {shorts.length > 0 && <Shorts shorts={shorts} />}
 
+      <GalleryRow />
+
       {/* Pastor */}
       <section className="hidden bg-panel md:block">
         <div className="wrap flex flex-wrap items-center gap-14 py-24">
@@ -329,5 +304,53 @@ export default async function Home() {
         </div>
       </section>
     </>
+  );
+}
+
+function EventSlide({ event: e, featured, label, pastorPhoto }: { event: ChurchEvent; featured: boolean; label: { date: string } | null; pastorPhoto: string }) {
+  const nights = nightsOf(e.startsAt, e.endsAt);
+  const days = nights.map((n) => dayDate(n).replace(",", "").split(" "));
+  // "Sun 6 · Mon 7 · Tue 8 Dec"
+  const nightList = days.map(([w, d], i) => `${w} ${d}${i === days.length - 1 ? ` ${dayDate(nights[i]).split(" ").pop()}` : ""}`).join(" · ");
+  const people = ([["Host", e.host, e.host.includes("Gilord") ? pastorPhoto : ""], ["Guest", e.guest, e.guestPhoto]] as const).filter(([, name]) => name);
+
+  return (
+    <div className="relative overflow-hidden rounded-[32px] border border-gold/25 bg-panel">
+      {e.flyer && <Image src={e.flyer} alt="" aria-hidden fill sizes="100vw" className="object-cover object-[center_80%] opacity-20 blur-[2px]" />}
+      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,#131726_0%,rgba(19,23,38,0.92)_45%,rgba(19,23,38,0.55)_100%)]" />
+      <div className="relative flex h-full flex-wrap items-center gap-14 p-8 lg:p-16">
+        <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-6">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className={`badge self-center px-3.5 py-[7px] ${label ? "bg-ember text-white" : "bg-cream/15 text-sand"}`}>{featured ? "Featured event" : label ? "Upcoming event" : "Past event"}</span>
+            {label && <span className="text-[13px] font-bold uppercase tracking-[0.16em] text-gold">{label.date}</span>}
+          </div>
+          <div className="flex flex-col gap-2.5">
+            <h2 className="display text-[clamp(30px,3.6vw,52px)] font-extrabold leading-[1.05]">{e.title}</h2>
+            {e.theme && <p className="font-serif text-[26px] leading-snug text-gold italic">{e.theme} <span className="font-sans text-sm font-semibold text-muted not-italic">{e.scripture}</span></p>}
+          </div>
+          {label && <Countdown to={e.startsAt} seconds />}
+          <ul className="flex flex-wrap gap-2">
+            {[label ? nightList : ordinalRange(e.startsAt, e.endsAt), e.timeLabel.replace("each night", "nightly"), e.venue].filter(Boolean).map((v) => (
+              <li key={v} className="rounded-full bg-cream/10 px-4 py-2.5 text-sm font-semibold">{v}</li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-6 pt-1">
+            {people.map(([role, name, photo]) => (
+              <div key={role} className="flex items-center gap-3">
+                {photo
+                  ? <Image src={photo} alt="" width={48} height={48} className="size-12 rounded-full border-2 border-gold object-cover object-[center_25%]" />
+                  : <span aria-hidden className="size-12 rounded-full border-2 border-dashed border-cream/40" />}
+                <span className="flex flex-col gap-0.5"><span className="label-caps text-[11px] text-muted">{role}</span><span className="font-bold">{name}</span></span>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Link href={`/events/${e.slug}`} className="btn-gold">Event details<Icon name="arrow" /></Link>
+            <a href={telHref(callPhone)} className="btn-ghost gap-2 px-6"><Icon name="phone" size={16} />{localPhone(callPhone)}</a>
+          </div>
+        </div>
+        {e.flyer && <Image src={e.flyer} alt={`${e.title} flyer`} width={360} height={509} sizes="360px" className="h-auto w-full max-w-[360px] rotate-2 rounded-[20px] shadow-[0_30px_70px_rgba(0,0,0,0.55)]" />}
+      </div>
+    </div>
   );
 }

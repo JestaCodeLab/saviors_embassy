@@ -22,7 +22,7 @@ export default async function Give() {
       <div className="max-md:hidden">
       <section className="wrap flex flex-col gap-4 pt-6 pb-4 md:pt-20 md:pb-12">
         <p className="eyebrow max-md:hidden">Give &amp; connect</p>
-        <h1 className="h-page max-md:text-[28px]"><span className="max-md:hidden">Give, partner &amp; visit</span><span className="md:hidden">Give</span></h1>
+        <h1 className="h-page max-md:text-[22px]"><span className="max-md:hidden">Give, partner &amp; visit</span><span className="md:hidden">Give</span></h1>
       </section>
 
       <section className="wrap md:pb-24">

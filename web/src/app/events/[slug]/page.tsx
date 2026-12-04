@@ -70,7 +70,7 @@ async function Event({ slug }: { slug: string }) {
         <div className="flex flex-wrap items-center gap-14">
           <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-3 md:gap-5">
             <span className={`badge ${isPast ? "bg-cream/15 text-sand" : "bg-ember text-white"}`}>{isPast ? "Past event" : `Upcoming${e.tag && ` · ${e.tag}`}`}</span>
-            <h1 className="display text-[32px] font-extrabold leading-[1.05] md:text-[clamp(36px,4.6vw,64px)]">{e.title}</h1>
+            <h1 className="display text-[24px] font-extrabold leading-[1.15] md:text-[clamp(28px,3.4vw,48px)]">{e.title}</h1>
             {e.theme && (e.quote
               ? <p className="text-[15px] font-semibold text-gold md:text-xl">{e.theme}</p>
               : <p className="font-serif text-xl text-gold italic md:text-[26px]">{e.theme} <span className="font-sans text-[15px] font-semibold text-muted not-italic">{e.scripture}</span></p>)}

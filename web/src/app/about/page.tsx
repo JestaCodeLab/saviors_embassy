@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { GalleryRow } from "@/components/gallery-row";
 import { Icon } from "@/components/icons";
 import { church, ph } from "@/lib/church";
 import { getContent } from "@/lib/content";
@@ -83,7 +84,9 @@ export default async function About() {
         </div>
       </section>
 
-      <section className="bg-panel">
+      <GalleryRow title="Life at the Embassy" />
+
+      <section className="bg-panel max-md:mt-9">
         <div className="wrap flex flex-col gap-10 py-14 md:py-24">
           <h2 className="h-section">Get involved</h2>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-6">

@@ -19,7 +19,7 @@ export function Gallery({ photos }: { photos: Photo[] }) {
           <li key={p.src} className={k % 6 === 0 || k % 6 === 2 ? "row-span-2" : ""}>
             <button type="button" aria-label={`Open photo ${k + 1}: ${p.alt}`} onClick={() => { setI(k); dialog.current?.showModal(); }}
               className="relative block size-full cursor-zoom-in overflow-hidden rounded-[14px] bg-panel md:rounded-2xl">
-              <Image src={p.src} alt="" fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover" />
+              <Image src={p.thumb || p.src} alt="" fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover" />
             </button>
           </li>
         ))}

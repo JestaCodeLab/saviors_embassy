@@ -83,6 +83,7 @@ export const nav = [
   { href: "/", label: "Home" },
   { href: "/sermons", label: "Sermons" },
   { href: "/events", label: "Events" },
+  { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About" },
   { href: "/give", label: "Give & Connect" },
 ];

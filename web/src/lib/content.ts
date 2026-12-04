@@ -33,6 +33,7 @@ export async function getContent(): Promise<Content> {
     banners: c.banners ?? [], // older plugin versions send none
     pastor: { photo: c.pastor?.photo || "/images/pastor.jpg", word: c.pastor?.word || "", bio: c.pastor?.bio || "" },
     shorts: c.shorts ?? [],
+    albums: c.albums ?? [],
     giving: { ...c.giving, partnerUrl: c.giving.partnerUrl || process.env.PARTNER_APP_URL || "" },
   });
   const uploads = audiomackConfigured() ? await audiomackSermons() : [];

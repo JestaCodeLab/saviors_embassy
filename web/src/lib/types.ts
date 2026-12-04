@@ -1,4 +1,6 @@
-export type Photo = { src: string; alt: string };
+export type Photo = { src: string; alt: string; thumb?: string };
+
+export type Album = { slug: string; title: string; date: string; cover: string; photos: Photo[] };
 
 export type ChurchEvent = {
   slug: string;
@@ -65,6 +67,7 @@ export type Giving = {
 };
 
 export type Content = {
+  albums: Album[];
   banners: Banner[];
   shorts: Short[];
   pastor: Pastor;

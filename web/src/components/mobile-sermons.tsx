@@ -36,7 +36,7 @@ export function MobileSermons({ items, series }: { items: Item[]; series: Series
   return (
     <div className="md:hidden">
       <section className="flex flex-col gap-4 px-5 pt-6">
-        <h1 className="display text-[28px]">Sermons</h1>
+        <h1 className="display text-[22px]">Sermons</h1>
         <label className="flex h-12 items-center gap-2.5 rounded-full border border-white/10 bg-panel px-4">
           <Icon name="search" />
           <span className="sr-only">Search sermons</span>
@@ -103,7 +103,7 @@ export function MobileSermons({ items, series }: { items: Item[]; series: Series
             </li>
           ))}
         </ul>
-        {!rows.length && <p className="px-1 py-8 text-center text-muted">No messages found. Try another service or search.</p>}
+        {!rows.length && items.length > 0 && <p className="px-1 py-8 text-center text-muted">No messages found. Try another service or search.</p>}
         {!items.length && <p className="px-1 text-muted">Sermons will appear here soon.</p>}
       </section>
     </div>

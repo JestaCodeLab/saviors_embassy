@@ -33,7 +33,7 @@
   @media (width >= 48rem) { padding-inline: 32px; }
 }
 @utility display { @apply font-display font-bold uppercase; }
-@utility h-page { @apply display leading-[1.1] text-[clamp(32px,3.8vw,54px)]; }
+@utility h-page { @apply display leading-[1.15] text-[clamp(24px,3vw,42px)]; }
 @utility h-section { @apply display leading-[1.1] text-[clamp(26px,2.8vw,38px)]; }
 @utility h-feature { @apply display leading-[1.1] text-[clamp(28px,3.2vw,46px)]; }
 @utility eyebrow { @apply text-[13px] font-semibold uppercase tracking-[0.24em] text-gold; }

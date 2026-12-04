@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Saviors Embassy Content
  * Description: Events, sermons, series and giving details for the church website.
- * Version: 1.7.0
+ * Version: 1.9.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  */
@@ -26,6 +26,10 @@ function tse_types() {
             'youtube' => ['…or a YouTube Shorts link', 'url'],
             'instagram' => ['…or an Instagram Reel link', 'url'],
             'tag' => ['Label, e.g. Skit', 'text'],
+        ]],
+        'tse_album' => ['Album', 'Gallery', 'tse_album', 'dashicons-format-gallery', [
+            'date' => ['Date the photos were taken', 'date'],
+            'gallery' => ['Photos', 'gallery'],
         ]],
         'tse_event' => ['Event', 'Events', 'tse_event', 'dashicons-calendar-alt', [
             'theme' => ['Theme', 'text'],
@@ -82,7 +86,7 @@ add_action('after_setup_theme', function () {
 
 function tse_caps() {
     $caps = [];
-    foreach (['tse_events', 'tse_sermons', 'tse_banners', 'tse_shorts'] as $plural) {
+    foreach (['tse_events', 'tse_sermons', 'tse_banners', 'tse_shorts', 'tse_albums'] as $plural) {
         foreach (['edit', 'edit_others', 'edit_published', 'edit_private', 'publish', 'read_private', 'delete', 'delete_others', 'delete_published', 'delete_private'] as $verb) {
             $caps["{$verb}_{$plural}"] = true;
         }
@@ -92,7 +96,7 @@ function tse_caps() {
 
 // Runs on activation and after the plugin is updated, so new permissions are applied.
 add_action('init', function () {
-    if (get_option('tse_roles_version') === '1.3.0') {
+    if (get_option('tse_roles_version') === '1.8.0') {
         return;
     }
     $media = tse_caps() + ['read' => true, 'upload_files' => true];
@@ -102,7 +106,7 @@ add_action('init', function () {
     foreach (array_keys(tse_caps()) as $cap) {
         $admin->add_cap($cap);
     }
-    update_option('tse_roles_version', '1.3.0');
+    update_option('tse_roles_version', '1.8.0');
 });
 
 /* ---------- Edit screens ---------- */
@@ -159,7 +163,7 @@ function tse_meta_box($post) {
 
 add_action('admin_enqueue_scripts', function () {
     $screen = get_current_screen();
-    if (!$screen || !in_array($screen->post_type, ['tse_event', 'tse_short'], true) || $screen->base !== 'post') {
+    if (!$screen || !in_array($screen->post_type, ['tse_event', 'tse_short', 'tse_album'], true) || $screen->base !== 'post') {
         return;
     }
     wp_enqueue_media();
@@ -412,6 +416,21 @@ function tse_posts($type, $limit) {
     return get_posts(['post_type' => $type, 'post_status' => 'publish', 'numberposts' => $limit, 'has_password' => false]);
 }
 
+function tse_photos($ids, $title) {
+    $photos = [];
+    foreach (array_filter(array_map('absint', explode(',', (string) $ids))) as $img) {
+        $src = wp_get_attachment_image_url($img, 'large');
+        if ($src) {
+            $photos[] = [
+                'src' => $src,
+                'thumb' => wp_get_attachment_image_url($img, 'medium_large') ?: $src,
+                'alt' => get_post_meta($img, '_wp_attachment_image_alt', true) ?: "$title photo",
+            ];
+        }
+    }
+    return $photos;
+}
+
 function tse_content() {
     $events = array_map(function ($p) {
         $m = function ($k) use ($p) { return (string) get_post_meta($p->ID, "tse_$k", true); };
@@ -421,13 +440,7 @@ function tse_content() {
             $parts = array_map('trim', explode('|', $line, 3));
             $programme[] = ['title' => $parts[0], 'date' => $parts[1] ?? '', 'detail' => $parts[2] ?? ''];
         }
-        $gallery = [];
-        foreach (array_filter(array_map('absint', explode(',', $m('gallery')))) as $img) {
-            $src = wp_get_attachment_image_url($img, 'large');
-            if ($src) {
-                $gallery[] = ['src' => $src, 'alt' => get_post_meta($img, '_wp_attachment_image_alt', true) ?: tse_title($p) . ' photo'];
-            }
-        }
+        $gallery = tse_photos($m('gallery'), tse_title($p));
         return [
             'slug' => $p->post_name,
             'title' => tse_title($p),
@@ -509,11 +522,21 @@ function tse_content() {
             'youtube' => (string) get_post_meta($p->ID, 'tse_youtube', true),
             'instagram' => (string) get_post_meta($p->ID, 'tse_instagram', true),
         ];
-    }, tse_posts('tse_short', 20));
+    }, tse_posts('tse_short', 100));
+
+    $albums = array_map(function ($p) {
+        return [
+            'slug' => $p->post_name,
+            'title' => tse_title($p),
+            'date' => (string) get_post_meta($p->ID, 'tse_date', true) ?: get_post_time('Y-m-d', true, $p),
+            'cover' => get_the_post_thumbnail_url($p, 'medium_large') ?: '',
+            'photos' => tse_photos(get_post_meta($p->ID, 'tse_gallery', true), tse_title($p)),
+        ];
+    }, tse_posts('tse_album', 100));
 
     $pastor = tse_pastor();
 
-    return compact('shorts', 'pastor', 'banners', 'events', 'sermons', 'series', 'giving');
+    return compact('albums', 'shorts', 'pastor', 'banners', 'events', 'sermons', 'series', 'giving');
 }
 
 add_action('rest_api_init', function () {

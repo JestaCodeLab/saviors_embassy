@@ -14,13 +14,14 @@ export default async function Events() {
   const recent = past[0];
   const starts = e ? await getCountdownLabel(e.startsAt) : null;
   const nights = e ? nightsOf(e.startsAt, e.endsAt) : [];
-  const others = [...upcoming.filter((x) => x !== e), ...past.slice(1, 7)];
+  // Every event except the one featured above. The weekly services have their own section.
+  const others = [...upcoming.filter((x) => x !== e), ...past].filter((x) => !services.some((s) => s.name.toLowerCase() === x.title.trim().toLowerCase()));
 
   return (
     <>
       <section className="wrap flex flex-col gap-4 pt-6 pb-4 md:pt-20 md:pb-12">
         <p className="eyebrow max-md:hidden">What&apos;s on</p>
-        <h1 className="h-page max-md:text-[28px]"><span className="max-md:hidden">Services &amp; events</span><span className="md:hidden">Events</span></h1>
+        <h1 className="h-page max-md:text-[22px]"><span className="max-md:hidden">Services &amp; events</span><span className="md:hidden">Events</span></h1>
         <p className="hidden max-w-[620px] text-lg leading-relaxed text-sand md:block">Weekly services, monthly half-nights and special programmes at the {church.tagline}, {church.area}.</p>
       </section>
 
@@ -127,13 +128,23 @@ export default async function Events() {
         </>
       )}
 
-      {/* Not in the design: keeps any further events reachable. */}
       {others.length > 0 && (
-        <section className="wrap flex flex-col gap-4 py-12">
-          <h2 className="h-section max-md:text-base">More events</h2>
-          <ul className="grid gap-3 md:grid-cols-3">
+        <section className="wrap flex flex-col gap-4 pt-9 max-md:px-4 md:gap-10 md:py-24">
+          <h2 className="h-section max-md:px-1 max-md:text-base">More events</h2>
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] md:gap-6">
             {others.map((x) => (
-              <li key={x.slug}><Link href={`/events/${x.slug}`} className="block rounded-[20px] bg-panel p-6"><span className="display block">{x.title}</span><span className="text-sm text-muted">{ordinalRange(x.startsAt, x.endsAt)}</span></Link></li>
+              <li key={x.slug}>
+                <Link href={`/events/${x.slug}`} className="flex h-full flex-col overflow-hidden rounded-[20px] bg-panel">
+                  <div className="relative aspect-3/4">
+                    <Image src={x.flyer || "/images/worship.jpg"} alt={`${x.title} flyer`} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover object-top" />
+                    {upcoming.includes(x) && <span className="badge absolute top-3 left-3 bg-ember px-2.5 py-1 text-[10px] text-white">Upcoming</span>}
+                  </div>
+                  <span className="flex flex-col gap-1 p-3.5 md:p-5">
+                    <span className="display text-sm md:text-lg">{x.title}</span>
+                    <span className="text-xs text-muted md:text-sm">{ordinalRange(x.startsAt, x.endsAt)}</span>
+                  </span>
+                </Link>
+              </li>
             ))}
           </ul>
         </section>
