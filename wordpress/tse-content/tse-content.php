@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Saviors Embassy Content
  * Description: Events, sermons, series and giving details for the church website.
- * Version: 1.10.0
+ * Version: 1.11.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  */
@@ -404,23 +404,36 @@ add_action('wp_after_insert_post', function ($id, $post) {
 
 /* ---------- Banner picture, cropped to the banner's shape before it is used ---------- */
 
-const TSE_BANNER_WIDTH = 1920;
-const TSE_BANNER_HEIGHT = 900;
+// Each banner has a wide picture for computers and an optional tall one for phones.
+function tse_banner_sizes() {
+    return [
+        'web' => ['label' => 'Web (wide)', 'width' => 1920, 'height' => 900],
+        'mobile' => ['label' => 'Phone (tall)', 'width' => 1080, 'height' => 1500],
+    ];
+}
 
 // Replaces the standard Featured image box on banners.
 add_action('add_meta_boxes_tse_banner', function () {
     remove_meta_box('postimagediv', 'tse_banner', 'side');
-    add_meta_box('tse_banner_image', 'Banner picture', 'tse_banner_image_box', 'tse_banner', 'side', 'high');
+    add_meta_box('tse_banner_image', 'Banner pictures', 'tse_banner_image_box', 'tse_banner', 'side', 'high');
 });
 
 function tse_banner_image_box($post) {
-    $id = (int) get_post_thumbnail_id($post);
-    $src = $id ? wp_get_attachment_image_url($id, 'medium_large') : '';
-    echo '<img id="tse_banner_preview" src="' . esc_url($src) . '" alt="" style="width:100%;height:auto;margin-bottom:8px;display:' . ($src ? 'block' : 'none') . '">';
-    echo '<input type="hidden" id="tse_banner_id" name="tse_banner_image" value="' . esc_attr($id ?: '') . '">';
-    echo '<p><button type="button" class="button" id="tse_banner_pick">Choose and crop picture</button> ';
-    echo '<button type="button" class="button-link" id="tse_banner_clear">Remove</button></p>';
-    echo '<p class="description">Wide pictures work best, ' . TSE_BANNER_WIDTH . ' × ' . TSE_BANNER_HEIGHT . ' or larger. Phones show only the middle, so keep faces near the centre. Press Update after cropping.</p>';
+    $ids = [
+        'web' => (int) get_post_thumbnail_id($post),
+        'mobile' => (int) get_post_meta($post->ID, 'tse_mobile_image', true),
+    ];
+    foreach (tse_banner_sizes() as $key => $size) {
+        $id = $ids[$key];
+        $src = $id ? wp_get_attachment_image_url($id, 'medium_large') : '';
+        echo '<div class="tse-banner-picture" data-size="' . esc_attr($key) . '" style="margin-bottom:16px">';
+        echo '<p><strong>' . esc_html($size['label']) . '</strong><br><span class="description">' . (int) $size['width'] . ' × ' . (int) $size['height'] . ' or larger</span></p>';
+        echo '<img src="' . esc_url($src) . '" alt="" style="max-width:100%;max-height:240px;margin-bottom:8px;display:' . ($src ? 'block' : 'none') . '">';
+        echo '<input type="hidden" name="tse_banner_image[' . esc_attr($key) . ']" value="' . esc_attr($id ?: '') . '">';
+        echo '<button type="button" class="button tse-pick">Choose and crop</button> ';
+        echo '<button type="button" class="button-link tse-clear">Remove</button></div>';
+    }
+    echo '<p class="description">Without a phone picture, phones show the middle of the web picture. Press Update after cropping.</p>';
 }
 
 add_action('admin_enqueue_scripts', function () {
@@ -432,50 +445,52 @@ add_action('admin_enqueue_scripts', function () {
     wp_enqueue_script('imgareaselect');
     wp_enqueue_style('imgareaselect');
     $config = wp_json_encode([
-        'width' => TSE_BANNER_WIDTH,
-        'height' => TSE_BANNER_HEIGHT,
+        'sizes' => tse_banner_sizes(),
         'nonce' => wp_create_nonce('tse_crop_banner'),
     ]);
     wp_add_inline_script('media-editor', "var tseBanner = $config;");
     wp_add_inline_script('media-editor', <<<'JS'
 jQuery(function ($) {
-  // The largest centred area of the banner's shape.
-  function selectOptions(attachment) {
-    var w = attachment.get('width'), h = attachment.get('height'), ratio = tseBanner.width / tseBanner.height;
-    var cw = Math.min(w, h * ratio), ch = cw / ratio, x = (w - cw) / 2, y = (h - ch) / 2;
-    return {
-      handles: true, keys: true, instance: true, persistent: true,
-      imageWidth: w, imageHeight: h, aspectRatio: tseBanner.width + ':' + tseBanner.height,
-      x1: x, y1: y, x2: x + cw, y2: y + ch
-    };
-  }
   var Cropper = wp.media.controller.Cropper.extend({
     doCrop: function (attachment) {
-      return wp.ajax.post('tse_crop_banner', { nonce: tseBanner.nonce, id: attachment.get('id'), crop: attachment.get('cropDetails') });
+      return wp.ajax.post('tse_crop_banner', { nonce: tseBanner.nonce, size: this.get('size'), id: attachment.get('id'), crop: attachment.get('cropDetails') });
     }
   });
-  $('#tse_banner_pick').on('click', function () {
-    var frame = wp.media({
-      button: { text: 'Crop picture', close: false },
-      states: [
-        new wp.media.controller.Library({ title: 'Choose banner picture', library: wp.media.query({ type: 'image' }), multiple: false, date: false }),
-        new Cropper({ title: 'Crop banner picture', imgSelectOptions: selectOptions })
-      ]
+  $('.tse-banner-picture').each(function () {
+    var box = $(this), key = box.data('size'), size = tseBanner.sizes[key];
+    // The largest centred area of this picture's shape.
+    function selectOptions(attachment) {
+      var w = attachment.get('width'), h = attachment.get('height'), ratio = size.width / size.height;
+      var cw = Math.min(w, h * ratio), ch = cw / ratio, x = (w - cw) / 2, y = (h - ch) / 2;
+      return {
+        handles: true, keys: true, instance: true, persistent: true,
+        imageWidth: w, imageHeight: h, aspectRatio: size.width + ':' + size.height,
+        x1: x, y1: y, x2: x + cw, y2: y + ch
+      };
+    }
+    box.find('.tse-pick').on('click', function () {
+      var frame = wp.media({
+        button: { text: 'Crop picture', close: false },
+        states: [
+          new wp.media.controller.Library({ title: size.label + ': choose picture', library: wp.media.query({ type: 'image' }), multiple: false, date: false }),
+          new Cropper({ title: size.label + ': crop picture', size: key, imgSelectOptions: selectOptions })
+        ]
+      });
+      frame.on('select', function () { frame.setState('cropper'); });
+      frame.on('cropped', function (image) {
+        box.find('input').val(image.id);
+        box.find('img').attr('src', image.url).show();
+      });
+      frame.on('content:error:crop', function () {
+        window.alert('The picture could not be cropped. Try a JPG or PNG file.');
+        frame.close();
+      });
+      frame.open();
     });
-    frame.on('select', function () { frame.setState('cropper'); });
-    frame.on('cropped', function (image) {
-      $('#tse_banner_id').val(image.id);
-      $('#tse_banner_preview').attr('src', image.url).show();
+    box.find('.tse-clear').on('click', function () {
+      box.find('input').val('');
+      box.find('img').hide();
     });
-    frame.on('content:error:crop', function () {
-      window.alert('The picture could not be cropped. Try a JPG or PNG file.');
-      frame.close();
-    });
-    frame.open();
-  });
-  $('#tse_banner_clear').on('click', function () {
-    $('#tse_banner_id').val('');
-    $('#tse_banner_preview').hide();
   });
 });
 JS
@@ -490,6 +505,10 @@ add_action('wp_ajax_tse_crop_banner', function () {
     if (!current_user_can('edit_tse_banners') || !current_user_can('upload_files') || !wp_attachment_is_image($id)) {
         wp_send_json_error(null, 403);
     }
+    $size = tse_banner_sizes()[sanitize_key($_POST['size'] ?? '')] ?? null;
+    if (!$size) {
+        wp_send_json_error();
+    }
     $crop = array_map('floatval', (array) ($_POST['crop'] ?? []));
     $x = (int) max(0, $crop['x1'] ?? 0);
     $y = (int) max(0, $crop['y1'] ?? 0);
@@ -500,7 +519,7 @@ add_action('wp_ajax_tse_crop_banner', function () {
     }
     require_once ABSPATH . 'wp-admin/includes/image.php';
     // Never enlarge a small picture.
-    $width = min($w, TSE_BANNER_WIDTH);
+    $width = min($w, $size['width']);
     $file = wp_crop_image($id, $x, $y, $w, $h, $width, (int) round($width * $h / $w));
     if (!$file || is_wp_error($file)) {
         wp_send_json_error();
@@ -523,12 +542,13 @@ add_action('save_post_tse_banner', function ($id) {
         || !current_user_can('edit_post', $id)) {
         return;
     }
-    $image = absint($_POST['tse_banner_image']);
-    if ($image) {
-        set_post_thumbnail($id, $image);
+    $images = array_map('absint', (array) wp_unslash($_POST['tse_banner_image']));
+    if (!empty($images['web'])) {
+        set_post_thumbnail($id, $images['web']);
     } else {
         delete_post_thumbnail($id);
     }
+    update_post_meta($id, 'tse_mobile_image', $images['mobile'] ?? 0);
 });
 
 /* ---------- Public read-only feed ---------- */
@@ -631,6 +651,7 @@ function tse_content() {
             'title' => tse_title($p),
             'text' => tse_text($p),
             'image' => get_the_post_thumbnail_url($p, 'full') ?: '',
+            'mobileImage' => wp_get_attachment_image_url((int) $m('mobile_image'), 'full') ?: '',
             'buttonLabel' => $m('button_label'),
             'buttonLink' => $m('button_link'),
             'secondLabel' => $m('second_label'),

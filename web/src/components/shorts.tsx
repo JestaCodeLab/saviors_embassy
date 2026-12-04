@@ -94,6 +94,8 @@ function Player({ shorts, index, go, close }: { shorts: Short[]; index: number; 
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [ready, setReady] = useState(""); // id of the short that has loaded
+  const loading = !!(s.video || yt || ig) && ready !== s.id;
   const t = time.id === s.id ? time : { now: 0, length: 0 };
 
   function toggle() {
@@ -124,15 +126,16 @@ function Player({ shorts, index, go, close }: { shorts: Short[]; index: number; 
           <video key={s.id} ref={video} src={s.video} poster={cover(s)} autoPlay playsInline muted={muted}
             className="absolute inset-0 size-full object-cover"
             // If the browser refuses sound without a tap, play muted instead.
-            onCanPlay={(e) => { const v = e.currentTarget; if (v.paused && !v.currentTime) v.play().catch(() => { setMuted(true); setPaused(true); }); }}
+            onWaiting={() => setReady("")} onPlaying={() => setReady(s.id)} onError={() => setReady(s.id)}
+            onCanPlay={(e) => { setReady(s.id); const v = e.currentTarget; if (v.paused && !v.currentTime) v.play().catch(() => { setMuted(true); setPaused(true); }); }}
             onPlay={() => setPaused(false)} onPause={() => setPaused(true)}
             onTimeUpdate={(e) => setTime({ id: s.id, now: e.currentTarget.currentTime, length: e.currentTarget.duration })}
             onEnded={() => go(index + 1)} />
         ) : yt ? (
-          <iframe key={s.id} src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&playsinline=1&rel=0`} title={s.title}
+          <iframe key={s.id} src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&playsinline=1&rel=0`} title={s.title} onLoad={() => setReady(s.id)}
             className="absolute inset-0 size-full" allow="autoplay; encrypted-media; fullscreen" />
         ) : ig ? (
-          <iframe key={s.id} src={ig} title={s.title} className="absolute inset-x-0 top-8 bottom-0 h-[calc(100%-2rem)] w-full bg-white" allow="autoplay; encrypted-media; fullscreen" />
+          <iframe key={s.id} src={ig} title={s.title} onLoad={() => setReady(s.id)} className="absolute inset-x-0 top-8 bottom-0 h-[calc(100%-2rem)] w-full bg-white" allow="autoplay; encrypted-media; fullscreen" />
         ) : (
           <>
             <Image src={cover(s)} alt="" fill sizes="380px" className="object-cover" />
@@ -141,6 +144,14 @@ function Player({ shorts, index, go, close }: { shorts: Short[]; index: number; 
         )}
 
         {!embedded && <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(11,13,20,0.5),transparent_25%,transparent_55%,rgba(11,13,20,0.9))]" />}
+
+        {loading && (
+          <div role="status" aria-label="Loading video" className="pointer-events-none absolute inset-0 grid place-items-center">
+            <span className="grid size-24 place-items-center rounded-full bg-ink/55">
+              <Image src="/images/logo.png" alt="" width={64} height={64} className="size-16 opacity-80 motion-safe:animate-pulse" />
+            </span>
+          </div>
+        )}
 
         <div aria-hidden className="pointer-events-none absolute inset-x-3.5 top-3.5 flex gap-1">
           {shorts.map((x, i) => (

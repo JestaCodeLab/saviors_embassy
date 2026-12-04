@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { Countdown } from "@/components/actions";
 import { EventScroller } from "@/components/event-scroller";
@@ -22,13 +22,28 @@ export const metadata: Metadata = pageMeta({
 
 const mobileHeading = "display text-lg";
 
+// One picture for wide screens and, if uploaded, another for phones. Only the one shown is downloaded.
+function BannerPicture({ web, mobile, first }: { web: string; mobile?: string; first: boolean }) {
+  const src = web || mobile;
+  if (!src) return null;
+  const common = { alt: "", fill: true, sizes: "100vw", loading: first ? "eager" : "lazy", fetchPriority: first ? "high" : "auto" } as const;
+  const { props } = getImageProps({ ...common, src });
+  const phone = mobile ? getImageProps({ ...common, src: mobile }).props : null;
+  return (
+    <picture>
+      {phone && <source media="(max-width: 767px)" srcSet={phone.srcSet ?? phone.src} sizes={phone.sizes} />}
+      <img {...props} alt="" className="object-cover" />
+    </picture>
+  );
+}
+
 // A slide uploaded from WordPress.
 function BannerSlide({ banner: b, first }: { banner: Banner; first: boolean }) {
   const Title = first ? "h1" : "h2";
   const buttons = [[b.buttonLabel, b.buttonLink, "btn-gold"], [b.secondLabel, b.secondLink, "btn-ghost"]].filter(([label, link]) => label && link);
   return (
     <div className="contents">
-      {b.image && <Image src={b.image} alt="" fill preload={first} sizes="100vw" className="object-cover" />}
+      <BannerPicture web={b.image} mobile={b.mobileImage} first={first} />
       <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,13,20,0.2)_0%,rgba(11,13,20,0.72)_55%,#0b0d14_100%)]" />
       <div className="wrap relative self-end pt-10 pb-12 md:px-20 md:pt-[120px] md:pb-24">
         <div className="flex flex-col gap-3.5 md:gap-6 lg:w-[45%]">

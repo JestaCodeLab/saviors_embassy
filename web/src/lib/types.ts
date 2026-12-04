@@ -45,6 +45,7 @@ export type Banner = {
   title: string;
   text: string;
   image: string;
+  mobileImage?: string; // tall picture for phones
   buttonLabel: string;
   buttonLink: string;
   secondLabel: string;
