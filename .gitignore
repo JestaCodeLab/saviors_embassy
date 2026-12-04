@@ -1,0 +1,6 @@
+.DS_Store
+.env*
+!.env.example
+
+# Built plugin upload; recreate with: cd wordpress && zip -r tse-content.zip tse-content
+wordpress/*.zip
